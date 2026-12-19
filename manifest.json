@@ -1,0 +1,15 @@
+{
+  "name": "الهدى أدفانس — تسوّق أونلاين",
+  "short_name": "الهدى",
+  "description": "Alhuda Advance Hypermarket online store",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffc128",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

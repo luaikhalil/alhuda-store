@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc128">
+<title>الهدى أدفانس — تسوّق أونلاين | Alhuda Advance</title>
+<meta name="claude:search" content="Online grocery and supermarket store in Arabic and English, styled like Noon. Browse 15 categories and search over 17,000 products, add items by piece or carton to a cart, and check out for delivery or pickup. Yellow and black mobile-first shop layout with a banner slider and product rows.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--y:#ffc128;--yd:#e8a900;--ink:#1b1b1b;--bl:#2b4cff;--g:#f3f4f6;--line:#e5e7eb;--mut:#6b7280;--ok:#16a34a;--red:#e11d48;--r:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:var(--ink);font-size:15px;padding-bottom:64px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:auto;padding:0 12px}
+/* top bar */
+.top{background:var(--y);position:sticky;top:0;z-index:30;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.top .row{display:flex;align-items:center;gap:10px;padding:10px 0}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;white-space:nowrap}
+.logo i{background:var(--ink);color:var(--y);border-radius:8px;padding:2px 9px;font-style:normal;font-size:20px}
+.search{flex:1;display:flex;background:#fff;border-radius:10px;overflow:hidden;min-width:0}
+.search input{flex:1;border:0;padding:11px 12px;outline:0;min-width:0;background:transparent}
+.search button{padding:0 14px;background:var(--ink);color:var(--y);font-weight:700}
+.ib{position:relative;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:21px}
+.ib:hover{background:rgba(0,0,0,.07)}
+.badge{position:absolute;top:2px;inset-inline-end:0;background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+.sub{background:#fff;border-bottom:1px solid var(--line);font-size:13px}
+.sub .wrap{display:flex;gap:14px;align-items:center;padding:7px 12px;color:var(--mut);overflow-x:auto;white-space:nowrap}
+.sub b{color:var(--ink)}
+.nav{display:none;background:#fff;border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto}
+.nav a{padding:11px 12px;font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+.nav a:hover,.nav a.on{border-color:var(--y)}
+@media(min-width:800px){.nav{display:block}.search input{padding:13px 14px}}
+/* hero */
+.hero{display:grid;gap:12px;margin:14px 0}
+.slides{position:relative;border-radius:16px;overflow:hidden;height:170px;background:#222}
+@media(min-width:800px){.slides{height:280px}.hero{grid-template-columns:2fr 1fr}}
+.sl{position:absolute;inset:0;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:6px;opacity:0;transition:opacity .6s}
+.sl.on{opacity:1}
+.sl h2{margin:0;font-size:clamp(20px,4vw,34px);line-height:1.2}
+.sl p{margin:0;font-size:clamp(13px,2vw,17px);opacity:.9}
+.sl .cta{align-self:flex-start;background:var(--ink);color:var(--y);padding:9px 18px;border-radius:99px;font-weight:700;margin-top:8px}
+.sl .big{position:absolute;inset-inline-end:16px;bottom:-10px;font-size:clamp(90px,20vw,170px);opacity:.95}
+.dots{position:absolute;bottom:8px;inset-inline-start:0;inset-inline-end:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.55)}
+.dots i.on{background:#fff;width:20px}
+.side{display:none;gap:12px}
+@media(min-width:800px){.side{display:grid;grid-template-rows:1fr 1fr}}
+.tile{border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.tile b{font-size:18px}.tile span{font-size:13px;opacity:.85}.tile em{position:absolute;inset-inline-end:10px;bottom:-6px;font-size:68px;font-style:normal}
+/* usp */
+.usp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 14px}
+@media(min-width:800px){.usp{grid-template-columns:repeat(4,1fr)}}
+.usp div{background:var(--g);border-radius:var(--r);padding:11px;font-size:13px;display:flex;gap:9px;align-items:center}
+.usp b{display:block;font-size:13.5px}.usp span{color:var(--mut);font-size:12px}.usp i{font-style:normal;font-size:22px}
+/* cats */
+h3.sec{display:flex;justify-content:space-between;align-items:center;font-size:19px;margin:22px 0 10px}
+h3.sec a{font-size:13px;color:var(--bl);font-weight:600}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;width:84px;text-align:center;font-size:12.5px;font-weight:600}
+.cat .c{width:74px;height:74px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:34px;transition:.15s}
+.cat:hover .c{transform:translateY(-3px);box-shadow:0 6px 14px rgba(0,0,0,.12)}
+@media(min-width:800px){.cat{width:104px}.cat .c{width:92px;height:92px;font-size:42px}}
+/* product */
+.rail{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.rail .p{flex:0 0 158px;scroll-snap-align:start}
+@media(min-width:800px){.rail .p{flex-basis:200px}}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(5,1fr)}}
+.p{border:1px solid var(--line);border-radius:var(--r);background:#fff;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.p:hover{box-shadow:0 6px 18px rgba(0,0,0,.09)}
+.pimg{aspect-ratio:1/0.82;display:grid;place-items:center;font-size:56px;position:relative;overflow:hidden}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.tag{position:absolute;top:8px;inset-inline-start:8px;background:var(--ink);color:var(--y);font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px;z-index:1}
+.pb{padding:9px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pn{font-size:13px;line-height:1.35;height:35px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:500}
+.units{display:flex;gap:4px;flex-wrap:wrap}
+.units button{border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:11.5px;color:var(--mut)}
+.units button.on{border-color:var(--ink);background:var(--ink);color:var(--y);font-weight:700}
+.pr{display:flex;align-items:baseline;gap:4px;margin-top:auto}
+.pr b{font-size:17px}.pr small{color:var(--mut);font-size:11.5px}
+.add{background:var(--y);border-radius:9px;padding:9px;font-weight:800;font-size:13.5px;text-align:center}
+.add:hover{background:var(--yd)}
+.qty{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--y);border-radius:9px;overflow:hidden}
+.qty button{width:40px;height:36px;font-size:20px;font-weight:700}
+.qty span{font-weight:800}
+/* page head */
+.crumb{font-size:13px;color:var(--mut);margin:14px 0 6px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ph h1{font-size:22px;margin:0}
+.ph select{border:1px solid var(--line);border-radius:9px;padding:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips a{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px;background:#fff}
+.chips a.on{background:var(--ink);color:var(--y);border-color:var(--ink)}
+.more{display:block;margin:18px auto;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:10px 28px;font-weight:700}
+.empty{text-align:center;padding:50px 10px;color:var(--mut)}
+.empty b{display:block;font-size:44px}
+/* bottom nav */
+.bn{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.bn a{flex:1;text-align:center;padding:7px 0 6px;font-size:11px;color:var(--mut);position:relative}
+.bn a i{display:block;font-style:normal;font-size:21px}
+.bn a.on{color:var(--ink);font-weight:700}
+.bn .badge{inset-inline-end:calc(50% - 22px)}
+@media(min-width:800px){.bn{display:none}body{padding-bottom:0}}
+/* cart / checkout */
+.cols{display:grid;gap:14px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 360px}}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:#fff}
+.box h4{margin:0 0 10px;font-size:16px}
+.ci{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci:last-child{border:0}
+.ci .t{width:56px;height:56px;border-radius:10px;display:grid;place-items:center;font-size:28px}
+.ci .n{font-size:13.5px;line-height:1.35}.ci .u{font-size:12px;color:var(--mut)}
+.ci .pt{font-weight:800;margin-top:3px}
+.ci .qty{width:112px}
+.rm{color:var(--red);font-size:12px;margin-top:5px}
+.line{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.line.t{font-size:18px;font-weight:800;border-top:1px dashed var(--line);margin-top:6px;padding-top:12px}
+.btn{display:block;width:100%;background:var(--y);border-radius:11px;padding:14px;font-weight:800;font-size:16px;text-align:center}
+.btn:hover{background:var(--yd)}
+.btn.dk{background:var(--ink);color:var(--y)}
+.btn.gr{background:#25d366;color:#fff}
+.btn:disabled{opacity:.5}
+.f{display:grid;gap:10px}
+.f label{font-size:13px;color:var(--mut);display:grid;gap:5px}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;background:#fff}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--y);border-color:var(--y)}
+.opt{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:11px;padding:11px;cursor:pointer}
+.opt.on{border-color:var(--ink);background:#fffbea}
+.opt input{width:auto}
+.opt small{display:block;color:var(--mut);font-size:12px}
+.err{color:var(--red);font-size:13px;min-height:18px}
+.status{display:flex;justify-content:space-between;margin:14px 0;position:relative}
+.status:before{content:"";position:absolute;top:13px;inset-inline:12%;height:3px;background:var(--line)}
+.status div{flex:1;text-align:center;font-size:11.5px;position:relative;color:var(--mut)}
+.status i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--line);margin:0 auto 5px;font-style:normal;font-size:13px}
+.status .d{color:var(--ink);font-weight:700}.status .d i{background:var(--ok);color:#fff}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1}
+footer{background:var(--ink);color:#ddd;margin-top:36px;padding:26px 0 90px;font-size:13px}
+footer h5{color:var(--y);margin:0 0 8px;font-size:14px}
+footer .g{display:grid;gap:18px}
+@media(min-width:800px){footer .g{grid-template-columns:2fr 1fr 1fr}footer{padding-bottom:26px}}
+.sk{background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200%;animation:s 1.2s infinite;border-radius:var(--r);height:230px}
+@keyframes s{to{background-position:-200%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <a href="#/" class="logo"><i>ه</i><span id="brand">الهدى أدفانس</span></a>
+    <form class="search" id="sf" autocomplete="off"><input id="q" type="search" enterkeyhint="search"><button type="submit" id="sbtn">بحث</button></form>
+    <button class="ib" id="lang" title="Language" aria-label="Language">EN</button>
+    <a class="ib" href="#/cart" aria-label="Cart">🛒<span class="badge" id="cb" hidden>0</span></a>
+  </div>
+</header>
+<div class="sub"><div class="wrap" id="subbar"></div></div>
+<nav class="nav"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap g">
+  <div><h5 id="f1"></h5><div id="f2"></div></div>
+  <div><h5 id="f3"></h5><div id="f4"></div></div>
+  <div><h5 id="f5"></h5><div id="f6"></div><div id="f7" style="margin-top:10px;font-size:11.5px;opacity:.7"></div></div>
+</div></footer>
+<nav class="bn" id="bn"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG — edit here ============ */
+const CONFIG={
+  storeName:{ar:"الهدى أدفانس",en:"Alhuda Advance"},
+  whatsapp:"967781500066",                 // shop WhatsApp number, international format without +, e.g. 967XXXXXXXXX
+  supabaseUrl:"https://aulwgntjxvfajdppawss.supabase.co",              // fill once store tables are created (see sql/store_schema.sql)
+  supabaseAnon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bHdnbnRqeHZmYWpkcHBhd3NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NjAwNjEsImV4cCI6MjExMzEzNjA2MX0.kcMnL-cWfZkpbO8hfZ7tBHdOmdZJxrU0WF4VpIJkflI",
+  imageBase:"img/",                // optional: folder/URL of product photos named <id>.jpg
+  currency:{ar:"ر.ي",en:"YER"},
+  minOrder:3000,               // minimum delivery order
+  zones:[{id:"near",ar:"قريب",en:"Near",fee:200},{id:"mid",ar:"متوسط",en:"Medium",fee:500},{id:"far",ar:"بعيد",en:"Far",fee:1000}],
+  hours:{ar:"يومياً 8 ص – 12 م",en:"Daily 8 AM – 12 AM"}
+};
+/* ============ i18n ============ */
+const T={
+ar:{search:"ابحث عن منتج… (سكر، شاي، شامبو)",go:"بحث",home:"الرئيسية",cats:"الأقسام",cart:"السلة",orders:"طلباتي",all:"كل المنتجات",
+ deliv:"توصيل",free:"طلبات التوصيل داخل المدينة",pay:"الدفع عند الاستلام",pays:"أو حوالة",hrs:"ساعات العمل",shopnow:"تسوّق الآن",
+ add:"أضف للسلة",sort:"الترتيب",s0:"الأكثر صلة",s1:"السعر: الأقل",s2:"السعر: الأعلى",more:"عرض المزيد",res:"نتيجة",none:"لا توجد نتائج",noneS:"جرّب كلمة أخرى أو تصفّح الأقسام",
+ empty:"سلتك فارغة",emptyS:"أضف منتجات لتبدأ",sub:"المجموع الفرعي",fee:"رسوم التوصيل",total:"الإجمالي",checkout:"إتمام الطلب",rm:"حذف",
+ min:"الحد الأدنى للتوصيل",toast:"تمت الإضافة للسلة",
+ name:"الاسم",phone:"رقم الهاتف / واتساب",method:"طريقة الاستلام",delivery:"توصيل للمنزل",pickup:"استلام من المحل",pickupS:"مجاناً — جاهز خلال ساعة",
+ zone:"منطقة التوصيل",addr:"العنوان (الحي، الشارع، أقرب معلم)",notes:"ملاحظات (اختياري)",payment:"طريقة الدفع",cod:"الدفع عند الاستلام",codS:"ادفع نقداً للمندوب",
+ tr:"حوالة / محفظة",trS:"أرسل الحوالة وسنؤكد الطلب عند التحقق",place:"تأكيد الطلب",needName:"أدخل الاسم",needPhone:"أدخل رقم هاتف صحيح",needAddr:"أدخل العنوان",
+ done:"تم استلام طلبك!",doneS:"سيتواصل معك فريق الهدى لتأكيد الطلب",orderNo:"رقم الطلب",wa:"أرسل الطلب عبر واتساب",st:["تم الاستلام","قيد التجهيز","في الطريق","تم التسليم"],stP:["تم الاستلام","قيد التجهيز","جاهز للاستلام","تم التسليم"],
+ noOrders:"لا توجد طلبات بعد",unit:"الوحدة",about:"عن المتجر",aboutS:"هايبر ماركت الهدى أدفانس — كل احتياجات بيتك من مكان واحد بأسعار الجملة.",
+ help:"المساعدة",helpS:"تواصل معنا عبر واتساب للمساعدة في الطلب",follow:"تابعنا",items:"منتج",back:"رجوع",
+ u1:"أسعار منافسة",u1s:"أسعار الجملة والتجزئة",u2:"توصيل سريع",u2s:"إلى باب بيتك",u3:"دفع آمن",u3s:"عند الاستلام أو حوالة",u4:"+17 ألف منتج",u4s:"أغذية، منظفات، عناية، ملابس",
+ b1:["عروض الكراتين","وفّر أكثر عند الشراء بالكرتون"],b2:["توصيل لباب بيتك","اطلب الآن واستلم خلال ساعات"],b3:["تسوق ملابس وألعاب","الطابق الثاني — أسعار من 50 ريال"],
+ t1:["ألبان وأجبان","طازجة يومياً"],t2:["العناية والجمال","أفضل الماركات"],picks:"مختارات من"},
+en:{search:"Search products… (sugar, tea, shampoo)",go:"Search",home:"Home",cats:"Categories",cart:"Cart",orders:"Orders",all:"All products",
+ deliv:"Delivery",free:"Home delivery in the city",pay:"Cash on delivery",pays:"or bank transfer",hrs:"Opening hours",shopnow:"Shop now",
+ add:"Add to cart",sort:"Sort",s0:"Most relevant",s1:"Price: low to high",s2:"Price: high to low",more:"Show more",res:"results",none:"No results",noneS:"Try another word or browse categories",
+ empty:"Your cart is empty",emptyS:"Add products to get started",sub:"Subtotal",fee:"Delivery fee",total:"Total",checkout:"Checkout",rm:"Remove",
+ min:"Minimum delivery order",toast:"Added to cart",
+ name:"Name",phone:"Phone / WhatsApp",method:"Receive by",delivery:"Home delivery",pickup:"Store pickup",pickupS:"Free — ready within an hour",
+ zone:"Delivery zone",addr:"Address (area, street, landmark)",notes:"Notes (optional)",payment:"Payment",cod:"Cash on delivery",codS:"Pay cash to the driver",
+ tr:"Transfer / wallet",trS:"Send the transfer; we confirm the order once verified",place:"Place order",needName:"Enter your name",needPhone:"Enter a valid phone number",needAddr:"Enter your address",
+ done:"Order received!",doneS:"The Alhuda team will contact you to confirm",orderNo:"Order no.",wa:"Send order on WhatsApp",st:["Received","Preparing","On the way","Delivered"],stP:["Received","Preparing","Ready for pickup","Delivered"],
+ noOrders:"No orders yet",unit:"Unit",about:"About",aboutS:"Alhuda Advance Hypermarket — everything for your home in one place at wholesale prices.",
+ help:"Help",helpS:"Message us on WhatsApp for help with your order",follow:"Follow us",items:"items",back:"Back",
+ u1:"Great prices",u1s:"Wholesale & retail",u2:"Fast delivery",u2s:"To your door",u3:"Safe payment",u3s:"On delivery or transfer",u4:"17,000+ products",u4s:"Food, cleaning, care, fashion",
+ b1:["Carton deals","Save more when you buy by the carton"],b2:["Delivered to your door","Order now, receive within hours"],b3:["Fashion & toys","Second floor — prices from 50 YER"],
+ t1:["Dairy & cheese","Fresh daily"],t2:["Care & beauty","Top brands"],picks:"Picks from"}
+};
+const TINT={dairy:"#e0f2fe",icecream:"#fce7f3",drinks:"#dcfce7",tea:"#ffedd5",snacks:"#fef3c7",grocery:"#fef9c3",cleaning:"#e0e7ff",care:"#fae8ff",baby:"#ccfbf1",toys:"#fee2e2",fashion:"#ede9fe",party:"#ffe4e6",kitchen:"#e2e8f0",jewel:"#fef08a",other:"#f1f5f9"};
+/* ============ state ============ */
+const store=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return localStorage}catch(e){const m={};return{getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=String(v)}}}})();
+let L=store.getItem("ah_lang")||"ar", D=null, CATS={}, IDX=[];
+let cart=JSON.parse(store.getItem("ah_cart")||"{}");     // key "id|unit" -> qty
+let myOrders=JSON.parse(store.getItem("ah_orders")||"[]");
+let pick={};   // product id -> chosen unit
+const $=s=>document.querySelector(s), t=k=>T[L][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n).toLocaleString(L==="ar"?"ar-EG-u-nu-latn":"en-US");
+const cur=()=>CONFIG.currency[L];
+const norm=s=>s.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ً-ْ]/g,"").replace(/\s+/g," ").trim();
+const save=()=>{store.setItem("ah_cart",JSON.stringify(cart));renderBadge()};
+const uname=u=>(L==="ar"?D.units_ar:D.units_en)[u]||u;
+const PM=new Map();
+/* ============ data ============ */
+async function load(){
+  $("#app").innerHTML='<div class="grid" style="margin-top:20px">'+'<div class="sk"></div>'.repeat(8)+'</div>';
+  const r=await fetch("catalog.json");D=await r.json();
+  D.cats.forEach(c=>CATS[c.id]=c);
+  D.products.forEach(p=>{PM.set(p.id,p);IDX.push(norm(p.n))});
+}
+/* ============ product card ============ */
+function defUnit(p){const u=p.u.find(x=>x[0]==="حبه");return (u||p.u[0])[0]}
+function priceOf(p,u){const x=p.u.find(y=>y[0]===u);return x?x[1]:p.u[0][1]}
+function card(p){
+  const u=pick[p.id]||defUnit(p), price=priceOf(p,u), q=cart[p.id+"|"+u]||0, c=CATS[p.c];
+  const tag=(u==="كرتون")?`<span class="tag">${uname(u)}</span>`:"";
+  const img=(CONFIG.imageBase&&p.i)?`<img loading="lazy" src="${CONFIG.imageBase}${p.id}.jpg" alt="" onerror="this.remove()">`:"";
+  const units=p.u.length>1?`<div class="units">${p.u.map(x=>`<button data-act="unit" data-id="${p.id}" data-u="${esc(x[0])}" class="${x[0]===u?"on":""}">${esc(uname(x[0]))}</button>`).join("")}</div>`:`<div class="units"><button class="on" style="cursor:default">${esc(uname(u))}</button></div>`;
+  const act=q?`<div class="qty"><button data-act="dec" data-id="${p.id}" data-u="${esc(u)}">−</button><span>${q}</span><button data-act="inc" data-id="${p.id}" data-u="${esc(u)}">+</button></div>`:`<button class="add" data-act="inc" data-id="${p.id}" data-u="${esc(u)}">${t("add")}</button>`;
+  return `<div class="p" id="p${p.id}"><div class="pimg" style="background:${TINT[p.c]}">${tag}${c.icon}${img}</div><div class="pb"><div class="pn" title="${esc(p.n)}">${esc(p.n)}</div>${units}<div class="pr"><b>${fmt(price)}</b><small>${cur()}</small></div>${act}</div></div>`;
+}
+function refreshCard(id){const p=PM.get(id),el=document.getElementById("p"+id);if(el){const d=document.createElement("div");d.innerHTML=card(p);el.replaceWith(d.firstChild)}}
+/* ============ cart ============ */
+function cartItems(){return Object.entries(cart).map(([k,q])=>{const [id,u]=k.split("|"),p=PM.get(+id);return p?{p,u,q,price:priceOf(p,u)}:null}).filter(Boolean)}
+const subtotal=()=>cartItems().reduce((s,i)=>s+i.price*i.q,0);
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+function setQty(id,u,d){const k=id+"|"+u;const n=(cart[k]||0)+d;if(n<=0)delete cart[k];else cart[k]=n;save();if(location.hash.startsWith("#/cart"))view();else refreshCard(id);if(d>0&&n===1)toast(t("toast"))}
+function renderBadge(){const n=count(),b=$("#cb");b.hidden=!n;b.textContent=n;const b2=$("#cb2");if(b2){b2.hidden=!n;b2.textContent=n}}
+let tt;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1100)}
+/* ============ views ============ */
+const PAGE=40;
+function view(){
+  const h=location.hash||"#/";const [,route,arg]=h.match(/^#\/([^/]*)\/?(.*)$/)||[];
+  window.scrollTo(0,0);
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===h));
+  const bn=route===""?"home":route==="cat"||route==="search"?"cats":route;
+  document.querySelectorAll(".bn a").forEach(a=>a.classList.toggle("on",a.dataset.k===bn));
+  if(!route)return home();
+  if(route==="cat")return list({cat:arg});
+  if(route==="search")return list({q:decodeURIComponent(arg)});
+  if(route==="cats")return catsPage();
+  if(route==="cart")return cartPage();
+  if(route==="checkout")return checkout();
+  if(route==="done")return done(decodeURIComponent(arg));
+  if(route==="orders")return ordersPage();
+  home();
+}
+function railFor(cid){
+  const all=D.products.filter(p=>p.c===cid&&p.u.length>1);
+  const step=Math.max(1,Math.floor(all.length/12));const pk=[];for(let i=0;i<all.length&&pk.length<12;i+=step)pk.push(all[i]);
+  return pk;
+}
+function home(){
+  const c=D.cats.filter(x=>x.count>0&&x.id!=="other");
+  const bg=[["linear-gradient(120deg,#ffc128,#ff8a00)","#1b1b1b","🛒","b1","#/cat/grocery"],["linear-gradient(120deg,#1b1b1b,#3a3a3a)","#ffc128","🛵","b2","#/cat/dairy"],["linear-gradient(120deg,#2b4cff,#6a5cff)","#fff","👕","b3","#/cat/fashion"]];
+  $("#app").innerHTML=`
+  <div class="hero"><div class="slides" id="slides">${bg.map((b,i)=>`<a class="sl ${i?"":"on"}" href="${b[4]}" style="background:${b[0]};color:${b[1]}"><h2>${t(b[3])[0]}</h2><p>${t(b[3])[1]}</p><span class="cta">${t("shopnow")}</span><span class="big">${b[2]}</span></a>`).join("")}<div class="dots">${bg.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div>
+  <div class="side"><a class="tile" href="#/cat/dairy" style="background:#e0f2fe"><b>${t("t1")[0]}</b><span>${t("t1")[1]}</span><em>🧀</em></a><a class="tile" href="#/cat/care" style="background:#fae8ff"><b>${t("t2")[0]}</b><span>${t("t2")[1]}</span><em>💄</em></a></div></div>
+  <div class="usp"><div><i>🏷️</i><p style="margin:0"><b>${t("u1")}</b><span>${t("u1s")}</span></p></div><div><i>🛵</i><p style="margin:0"><b>${t("u2")}</b><span>${t("u2s")}</span></p></div><div><i>💵</i><p style="margin:0"><b>${t("u3")}</b><span>${t("u3s")}</span></p></div><div><i>📦</i><p style="margin:0"><b>${t("u4")}</b><span>${t("u4s")}</span></p></div></div>
+  <h3 class="sec">${t("cats")}<a href="#/cats">${t("all")} ›</a></h3>
+  <div class="cats">${c.map(x=>`<a class="cat" href="#/cat/${x.id}"><div class="c" style="background:${TINT[x.id]}">${x.icon}</div>${esc(x[L])}</a>`).join("")}</div>
+  ${["grocery","drinks","dairy","snacks","care","cleaning","baby","fashion"].map(id=>`<h3 class="sec">${t("picks")} ${esc(CATS[id][L])}<a href="#/cat/${id}">${t("all")} ›</a></h3><div class="rail">${railFor(id).map(card).join("")}</div>`).join("")}`;
+  startSlides();
+}
+let slideT;function startSlides(){clearInterval(slideT);const s=document.querySelectorAll("#slides .sl"),d=document.querySelectorAll("#slides .dots i");if(!s.length)return;let i=0;slideT=setInterval(()=>{if(!document.body.contains(s[0])){clearInterval(slideT);return}s[i].classList.remove("on");d[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on");d[i].classList.add("on")},4200)}
+function catsPage(){
+  $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("cats")}</h1><div class="grid">${D.cats.filter(c=>c.count).map(c=>`<a class="p" href="#/cat/${c.id}"><div class="pimg" style="background:${TINT[c.id]};aspect-ratio:1/.6">${c.icon}</div><div class="pb"><b>${esc(c[L])}</b><span style="color:var(--mut);font-size:12px">${fmt(c.count)} ${t("items")}</span></div></a>`).join("")}</div>`;
+}
+let LS={res:[],shown:0,sort:"0"};
+function list(o){
+  let res,title;
+  if(o.cat){res=D.products.filter(p=>p.c===o.cat);title=(CATS[o.cat]||{})[L]||t("all")}
+  else{const toks=norm(o.q).split(" ").filter(Boolean);res=[];for(let i=0;i<IDX.length;i++){let ok=true;for(const k of toks)if(!IDX[i].includes(k)){ok=false;break}if(ok)res.push(D.products[i])}title=`"${o.q}"`;$("#q").value=o.q}
+  LS={res,shown:0,sort:"0",title};
+  const chips=D.cats.filter(c=>c.count).map(c=>`<a href="#/cat/${c.id}" class="${c.id===o.cat?"on":""}">${c.icon} ${esc(c[L])}</a>`).join("");
+  $("#app").innerHTML=`<div class="crumb"><a href="#/">${t("home")}</a> › ${esc(title)}</div><div class="chips">${chips}</div>
+  <div class="ph"><h1>${esc(title)} <small style="font-size:13px;color:var(--mut);font-weight:500">${fmt(res.length)} ${t("res")}</small></h1><select id="sort"><option value="0">${t("s0")}</option><option value="1">${t("s1")}</option><option value="2">${t("s2")}</option></select></div>
+  <div id="lg" class="grid"></div><div id="lm"></div>`;
+  $("#sort").onchange=e=>{LS.sort=e.target.value;const k=p=>priceOf(p,defUnit(p));if(LS.sort==="1")LS.res=[...LS.res].sort((a,b)=>k(a)-k(b));else if(LS.sort==="2")LS.res=[...LS.res].sort((a,b)=>k(b)-k(a));else LS.res=res;LS.shown=0;$("#lg").innerHTML="";more()};
+  more();
+}
+function more(){
+  const g=$("#lg");if(!g)return;
+  if(!LS.res.length){g.outerHTML=`<div class="empty"><b>🔍</b><h3>${t("none")}</h3><p>${t("noneS")}</p></div>`;return}
+  g.insertAdjacentHTML("beforeend",LS.res.slice(LS.shown,LS.shown+PAGE).map(card).join(""));LS.shown+=PAGE;
+  $("#lm").innerHTML=LS.shown<LS.res.length?`<button class="more" id="mb">${t("more")} (${fmt(LS.res.length-LS.shown)})</button>`:"";
+  const mb=$("#mb");if(mb)mb.onclick=more;
+}
+function zoneFee(id){const z=CONFIG.zones.find(z=>z.id===id);return z?z.fee:0}
+function cartPage(){
+  const it=cartItems();
+  if(!it.length){$("#app").innerHTML=`<div class="empty"><b>🛒</b><h3>${t("empty")}</h3><p>${t("emptyS")}</p><a class="btn" style="max-width:260px;margin:14px auto" href="#/">${t("shopnow")}</a></div>`;return}
+  const st=subtotal();
+  $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("cart")} <small style="color:var(--mut);font-size:14px">(${count()})</small></h1>
+  <div class="cols"><div class="box">${it.map(i=>`<div class="ci"><div class="t" style="background:${TINT[i.p.c]}">${CATS[i.p.c].icon}</div><div><div class="n">${esc(i.p.n)}</div><div class="u">${esc(uname(i.u))} · ${fmt(i.price)} ${cur()}</div><div class="pt">${fmt(i.price*i.q)} ${cur()}</div></div><div><div class="qty"><button data-act="dec" data-id="${i.p.id}" data-u="${esc(i.u)}">−</button><span>${i.q}</span><button data-act="inc" data-id="${i.p.id}" data-u="${esc(i.u)}">+</button></div><button class="rm" data-act="del" data-id="${i.p.id}" data-u="${esc(i.u)}">${t("rm")}</button></div></div>`).join("")}</div>
+  <div><div class="box"><h4>${t("total")}</h4><div class="line"><span>${t("sub")}</span><b>${fmt(st)} ${cur()}</b></div><div class="line t"><span>${t("total")}</span><span>${fmt(st)} ${cur()}</span></div><p style="font-size:12px;color:var(--mut);margin:6px 0 12px">${t("fee")}: ${L==="ar"?"تُحسب حسب المنطقة في الخطوة التالية":"calculated by zone at checkout"}</p><a class="btn dk" href="#/checkout">${t("checkout")}</a></div></div></div>`;
+}
+let CK={method:"delivery",zone:"near",pay:"cod"};
+function checkout(){
+  if(!count()){location.hash="#/cart";return}
+  const prof=JSON.parse(store.getItem("ah_prof")||"{}");
+  $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("checkout")}</h1><div class="cols"><div class="f">
+   <div class="box f"><h4>${t("method")}</h4>
+    <label class="opt ${CK.method==="delivery"?"on":""}"><input type="radio" name="m" value="delivery" ${CK.method==="delivery"?"checked":""}><span>🛵 <b>${t("delivery")}</b></span></label>
+    <label class="opt ${CK.method==="pickup"?"on":""}"><input type="radio" name="m" value="pickup" ${CK.method==="pickup"?"checked":""}><span>🏬 <b>${t("pickup")}</b><small>${t("pickupS")}</small></span></label></div>
+   <div class="box f"><h4>${t("name")} / ${t("phone")}</h4>
+    <label>${t("name")}<input id="cn" value="${esc(prof.name||"")}" autocomplete="name"></label>
+    <label>${t("phone")}<input id="cp" type="tel" inputmode="tel" value="${esc(prof.phone||"")}" autocomplete="tel"></label>
+    <div id="dz" class="f"><label>${t("zone")}<select id="cz">${CONFIG.zones.map(z=>`<option value="${z.id}" ${z.id===CK.zone?"selected":""}>${z[L]} — ${fmt(z.fee)} ${cur()}</option>`).join("")}</select></label>
+    <label>${t("addr")}<textarea id="ca" rows="2">${esc(prof.addr||"")}</textarea></label></div>
+    <label>${t("notes")}<textarea id="cm" rows="2"></textarea></label></div>
+   <div class="box f"><h4>${t("payment")}</h4>
+    <label class="opt ${CK.pay==="cod"?"on":""}"><input type="radio" name="p" value="cod" ${CK.pay==="cod"?"checked":""}><span>💵 <b>${t("cod")}</b><small>${t("codS")}</small></span></label>
+    <label class="opt ${CK.pay==="transfer"?"on":""}"><input type="radio" name="p" value="transfer" ${CK.pay==="transfer"?"checked":""}><span>🏦 <b>${t("tr")}</b><small>${t("trS")}</small></span></label></div>
+  </div><div><div class="box" id="sum"></div></div></div>`;
+  document.querySelectorAll('input[name=m],input[name=p],#cz').forEach(e=>e.onchange=()=>{CK.method=document.querySelector('input[name=m]:checked').value;CK.pay=document.querySelector('input[name=p]:checked').value;CK.zone=$("#cz").value;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));sum()});
+  sum();
+}
+function totals(){const st=subtotal(),fee=CK.method==="delivery"?zoneFee(CK.zone):0;return{st,fee,total:st+fee}}
+function sum(){
+  $("#dz").style.display=CK.method==="delivery"?"grid":"none";
+  const x=totals(),low=CK.method==="delivery"&&x.st<CONFIG.minOrder;
+  $("#sum").innerHTML=`<h4>${t("total")}</h4><div class="line"><span>${t("sub")} (${count()})</span><span>${fmt(x.st)} ${cur()}</span></div><div class="line"><span>${t("fee")}</span><span>${fmt(x.fee)} ${cur()}</span></div><div class="line t"><span>${t("total")}</span><span>${fmt(x.total)} ${cur()}</span></div><div class="err" id="er">${low?`${t("min")}: ${fmt(CONFIG.minOrder)} ${cur()}`:""}</div><button class="btn dk" id="place" ${low?"disabled":""}>${t("place")}</button>`;
+  $("#place").onclick=place;
+}
+function newNo(){const d=new Date();return "AH"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.floor(1000+Math.random()*9000)}
+async function place(){
+  const name=$("#cn").value.trim(),phone=$("#cp").value.replace(/[\s-]/g,""),addr=$("#ca").value.trim(),err=$("#er");
+  if(name.length<2){err.textContent=t("needName");return}
+  if(!/^\+?\d{7,15}$/.test(phone)){err.textContent=t("needPhone");return}
+  if(CK.method==="delivery"&&addr.length<3){err.textContent=t("needAddr");return}
+  const x=totals(),no=newNo();
+  const o={no,created:new Date().toISOString(),name,phone,method:CK.method,zone:CK.method==="delivery"?CK.zone:null,address:CK.method==="delivery"?addr:"",notes:$("#cm").value.trim(),payment:CK.pay,subtotal:x.st,fee:x.fee,total:x.total,status:"new",
+    items:cartItems().map(i=>({id:i.p.id,name:i.p.n,unit:i.u,qty:i.q,price:i.price}))};
+  store.setItem("ah_prof",JSON.stringify({name,phone,addr}));
+  $("#place").disabled=true;$("#place").textContent="…";
+  let sent=false;
+  if(CONFIG.supabaseUrl){
+    try{const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/store_orders",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({order_no:no,customer_name:name,phone,method:o.method,zone:o.zone,address:o.address,notes:o.notes,payment:o.payment,subtotal:o.subtotal,delivery_fee:o.fee,total:o.total,items:o.items})});sent=r.ok}catch(e){}
+  }
+  o.sent=sent;myOrders.unshift(o);store.setItem("ah_orders",JSON.stringify(myOrders.slice(0,30)));
+  cart={};save();location.hash="#/done/"+encodeURIComponent(no);
+}
+function waText(o){
+  const ar=L==="ar",lines=[(ar?"طلب جديد من متجر الهدى أدفانس":"New order from Alhuda store")+" #"+o.no,"",...o.items.map(i=>`• ${i.name} (${uname(i.unit)}) × ${i.qty} = ${fmt(i.price*i.qty)}`),"",`${t("sub")}: ${fmt(o.subtotal)} ${cur()}`,`${t("fee")}: ${fmt(o.fee)} ${cur()}`,`${t("total")}: ${fmt(o.total)} ${cur()}`,"",`${t("name")}: ${o.name}`,`${t("phone")}: ${o.phone}`,`${t("method")}: ${o.method==="delivery"?t("delivery"):t("pickup")}`];
+  if(o.address)lines.push(`${t("addr")}: ${o.address}`);if(o.notes)lines.push(`${t("notes")}: ${o.notes}`);lines.push(`${t("payment")}: ${o.payment==="cod"?t("cod"):t("tr")}`);return lines.join("\n");
+}
+const waLink=o=>"https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(waText(o));
+function stepper(o){const S=o.method==="pickup"?t("stP"):t("st"),idx={new:0,confirmed:0,preparing:1,out:2,ready:2,delivered:3,done:3}[o.status]??0;return `<div class="status">${S.map((s,i)=>`<div class="${i<=idx?"d":""}"><i>${i<=idx?"✓":i+1}</i>${s}</div>`).join("")}</div>`}
+function done(no){
+  const o=myOrders.find(x=>x.no===no);if(!o){location.hash="#/";return}
+  $("#app").innerHTML=`<div class="box" style="max-width:560px;margin:22px auto;text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:6px 0">${t("done")}</h2><p style="color:var(--mut)">${t("doneS")}</p><p>${t("orderNo")}: <b style="font-size:20px">${esc(o.no)}</b></p>${stepper(o)}<div class="line t"><span>${t("total")}</span><span>${fmt(o.total)} ${cur()}</span></div>
+  ${CONFIG.whatsapp?`<a class="btn gr" style="margin-top:12px" target="_blank" rel="noopener" href="${waLink(o)}">💬 ${t("wa")}</a>`:""}<a class="btn" style="margin-top:10px" href="#/">${t("shopnow")}</a></div>`;
+}
+async function ordersPage(){
+  if(CONFIG.supabaseUrl&&myOrders.length){try{const nos=myOrders.map(o=>o.no).join(",");const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/store_order_status",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json"},body:JSON.stringify({nos:myOrders.map(o=>o.no)})});if(r.ok){const m=await r.json();m.forEach(s=>{const o=myOrders.find(x=>x.no===s.order_no);if(o)o.status=s.status});store.setItem("ah_orders",JSON.stringify(myOrders))}}catch(e){}}
+  $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("orders")}</h1>`+(myOrders.length?myOrders.map(o=>`<div class="box" style="margin-bottom:10px"><div class="line"><b>${esc(o.no)}</b><span style="color:var(--mut)">${new Date(o.created).toLocaleDateString(L==="ar"?"ar":"en")}</span></div>${stepper(o)}<div class="line"><span>${o.items.length} ${t("items")}</span><b>${fmt(o.total)} ${cur()}</b></div>${CONFIG.whatsapp?`<a class="btn gr" style="margin-top:8px;padding:10px;font-size:14px" target="_blank" rel="noopener" href="${waLink(o)}">💬 ${t("wa")}</a>`:""}</div>`).join(""):`<div class="empty"><b>📦</b><h3>${t("noOrders")}</h3></div>`);
+}
+/* ============ shell ============ */
+function shell(){
+  document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
+  $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";
+  $("#subbar").innerHTML=`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`;
+  if(D)$("#nav").innerHTML=`<a href="#/">${t("home")}</a>`+D.cats.filter(c=>c.count&&c.id!=="other").map(c=>`<a href="#/cat/${c.id}">${c.icon} ${esc(c[L])}</a>`).join("");
+  $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
+  $("#f1").textContent=t("about");$("#f2").textContent=t("aboutS");$("#f3").textContent=t("help");$("#f4").textContent=t("helpS");$("#f5").textContent=t("hrs");$("#f6").textContent=CONFIG.hours[L];$("#f7").innerHTML=L==="ar"?"صور بعض المنتجات من <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (رخصة CC BY-SA)":"Some product photos from <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (CC BY-SA)";
+  renderBadge();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const id=+b.dataset.id,u=b.dataset.u,a=b.dataset.act;
+  if(a==="unit"){pick[id]=u;refreshCard(id)}
+  else if(a==="inc")setQty(id,u,1);else if(a==="dec")setQty(id,u,-1);
+  else if(a==="del"){delete cart[id+"|"+u];save();view()}
+});
+$("#sf").onsubmit=e=>{e.preventDefault();const v=$("#q").value.trim();if(v)location.hash="#/search/"+encodeURIComponent(v)};
+$("#lang").onclick=()=>{L=L==="ar"?"en":"ar";store.setItem("ah_lang",L);shell();view()};
+window.addEventListener("hashchange",()=>D&&view());
+(async()=>{shell();try{await load()}catch(e){$("#app").innerHTML='<div class="empty"><b>⚠️</b><p>Could not load the catalog.</p></div>';return}shell();view();
+  if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
+</script>
+</body>
+</html>

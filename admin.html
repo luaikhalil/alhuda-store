@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلبات المتجر — الهدى أدفانس</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Tahoma,Arial,sans-serif;background:#f3f4f6;color:#1b1b1b}
+header{background:#ffc128;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;position:sticky;top:0}
+main{max-width:900px;margin:auto;padding:12px}
+button,input,select{font:inherit}input,select{padding:10px;border:1px solid #ddd;border-radius:9px;width:100%}
+.b{background:#1b1b1b;color:#ffc128;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.o{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border-inline-start:6px solid #ffc128}
+.o.new{border-color:#e11d48}.o.delivered{border-color:#16a34a;opacity:.75}.o.cancelled{border-color:#999;opacity:.6}
+.r{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.m{color:#6b7280;font-size:13px}
+ul{margin:8px 0;padding-inline-start:18px;font-size:14px}.f{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.f select{width:auto}
+.login{max-width:340px;margin:60px auto;background:#fff;padding:20px;border-radius:14px;display:grid;gap:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{background:#fff;border:1px solid #ddd;border-radius:99px;padding:6px 14px;white-space:nowrap;cursor:pointer}.tabs .on{background:#1b1b1b;color:#ffc128}
+@media print{header,.tabs,.f,.noprint{display:none}.o{break-inside:avoid}}
+</style></head><body>
+<header><span>📦 طلبات المتجر</span><span><button class="b" id="rf" hidden>تحديث</button> <button class="b" id="lo" hidden>خروج</button></span></header>
+<main id="m"></main>
+<script>
+/* Fill in the same values as index.html CONFIG */
+const URL_="https://aulwgntjxvfajdppawss.supabase.co",ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bHdnbnRqeHZmYWpkcHBhd3NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NjAwNjEsImV4cCI6MjExMzEzNjA2MX0.kcMnL-cWfZkpbO8hfZ7tBHdOmdZJxrU0WF4VpIJkflI";
+const SL={new:"جديد",confirmed:"مؤكد",preparing:"قيد التجهيز",out:"في الطريق",ready:"جاهز للاستلام",delivered:"تم التسليم",cancelled:"ملغي"};
+let tok=sessionStorage.getItem("ah_tok"),rows=[],flt="new";
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H=()=>({apikey:ANON,Authorization:"Bearer "+tok,"Content-Type":"application/json"});
+function login(){
+  $("#rf").hidden=$("#lo").hidden=true;
+  $("#m").innerHTML=`<form class="login" id="lf"><h3 style="margin:0">دخول الموظفين</h3>${URL_?"":'<p style="color:#e11d48">أضف رابط Supabase والمفتاح في أعلى ملف admin.html</p>'}<input id="e" type="email" placeholder="البريد" required><input id="p" type="password" placeholder="كلمة المرور" required><button class="b">دخول</button><div id="er" style="color:#e11d48"></div></form>`;
+  $("#lf").onsubmit=async e=>{e.preventDefault();const r=await fetch(URL_+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:ANON,"Content-Type":"application/json"},body:JSON.stringify({email:$("#e").value,password:$("#p").value})});const j=await r.json();if(!r.ok){$("#er").textContent="بيانات غير صحيحة";return}tok=j.access_token;sessionStorage.setItem("ah_tok",tok);go()};
+}
+async function go(){
+  $("#rf").hidden=$("#lo").hidden=false;
+  const r=await fetch(URL_+"/rest/v1/store_orders?select=*&order=created_at.desc&limit=200",{headers:H()});
+  if(r.status===401){sessionStorage.removeItem("ah_tok");tok=null;return login()}
+  rows=await r.json();draw();
+}
+function draw(){
+  const cnt=s=>rows.filter(o=>s==="all"||o.status===s).length;
+  const tabs=["new","confirmed","preparing","out","ready","delivered","cancelled","all"].map(s=>`<button class="${s===flt?"on":""}" data-f="${s}">${s==="all"?"الكل":SL[s]} (${cnt(s)})</button>`).join("");
+  const list=rows.filter(o=>flt==="all"||o.status===flt);
+  $("#m").innerHTML=`<div class="tabs">${tabs}</div>`+(list.length?list.map(o=>`<div class="o ${o.status}"><div class="r"><b>${esc(o.order_no)}</b><span class="m">${new Date(o.created_at).toLocaleString("ar")}</span></div>
+  <div class="r"><span>👤 ${esc(o.customer_name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></span><b>${Number(o.total).toLocaleString("en-US")} ر.ي</b></div>
+  <div class="m">${o.method==="delivery"?"🛵 توصيل — "+esc(o.zone||"")+" — "+esc(o.address):"🏬 استلام من المحل"} · ${o.payment==="cod"?"💵 عند الاستلام":"🏦 حوالة"}</div>
+  ${o.notes?`<div class="m">📝 ${esc(o.notes)}</div>`:""}
+  <ul>${(o.items||[]).map(i=>`<li>${esc(i.name)} (${esc(i.unit)}) × ${Number(i.qty)} = ${(i.price*i.qty).toLocaleString("en-US")}</li>`).join("")}</ul>
+  <div class="m">المجموع ${Number(o.subtotal).toLocaleString("en-US")} + توصيل ${Number(o.delivery_fee).toLocaleString("en-US")}</div>
+  <div class="f"><select data-id="${o.id}">${Object.entries(SL).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}</select>
+  <a class="b noprint" target="_blank" rel="noopener" href="https://wa.me/${esc(o.phone.replace(/^\+/,""))}?text=${encodeURIComponent("مرحباً "+o.customer_name+"، بخصوص طلبك "+o.order_no+" من الهدى أدفانس")}">واتساب</a>
+  <button class="b noprint" onclick="window.print()">طباعة</button></div></div>`).join(""):'<p style="text-align:center;color:#6b7280;margin-top:40px">لا توجد طلبات</p>');
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){flt=b.dataset.f;draw()}});
+document.addEventListener("change",async e=>{const s=e.target.closest("select[data-id]");if(!s)return;
+  const r=await fetch(URL_+"/rest/v1/store_orders?id=eq."+s.dataset.id,{method:"PATCH",headers:{...H(),Prefer:"return=minimal"},body:JSON.stringify({status:s.value,updated_at:new Date().toISOString()})});
+  if(r.ok){rows.find(o=>o.id==s.dataset.id).status=s.value;draw()}else alert("تعذر الحفظ")});
+$("#rf").onclick=go;$("#lo").onclick=()=>{sessionStorage.removeItem("ah_tok");tok=null;login()};
+tok&&URL_?go():login();
+setInterval(()=>{if(tok&&URL_)go()},60000);
+</script></body></html>
