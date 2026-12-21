@@ -237,6 +237,7 @@ async function load(){
   $("#app").innerHTML='<div class="grid" style="margin-top:20px">'+'<div class="sk"></div>'.repeat(8)+'</div>';
   const r=await fetch("catalog.json");D=await r.json();
   D.cats.forEach(c=>CATS[c.id]=c);
+  D.products.sort((a,b)=>(b.i?1:0)-(a.i?1:0)); /* products with photos first */
   D.products.forEach(p=>{PM.set(p.id,p);IDX.push(norm(p.n))});
 }
 /* ============ product card ============ */
