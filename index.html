@@ -238,7 +238,7 @@ ar:{search:"ابحث عن منتج… (سكر، شاي، حليب)",go:"بحث",
  done:"تم استلام طلبك!",doneS:"سيتواصل معك فريق الهدى لتأكيد الطلب",orderNo:"رقم الطلب",wa:"أرسل الطلب عبر واتساب",st:["تم الاستلام","قيد التجهيز","في الطريق","تم التسليم"],stP:["تم الاستلام","قيد التجهيز","جاهز للاستلام","تم التسليم"],
  noOrders:"لا توجد طلبات بعد",unit:"الوحدة",about:"عن المتجر",aboutS:"هايبر ماركت الهدى أدفانس — كل احتياجات بيتك من مكان واحد بأسعار الجملة.",
  help:"المساعدة",helpS:"تواصل معنا عبر واتساب للمساعدة في الطلب",follow:"تابعنا",items:"منتج",back:"رجوع",
- u1:"أسعار منافسة",u1s:"أسعار الجملة والتجزئة",u2:"توصيل سريع",u2s:"إلى باب بيتك",u3:"دفع آمن",u3s:"عند الاستلام أو حوالة",u4:"+8,500 منتج",u4s:"أغذية، مشروبات، ألبان وأكثر",
+ best:"الأكثر مبيعاً",u1:"أسعار منافسة",u1s:"أسعار الجملة والتجزئة",u2:"توصيل سريع",u2s:"إلى باب بيتك",u3:"دفع آمن",u3s:"عند الاستلام أو حوالة",u4:"+8,500 منتج",u4s:"أغذية، مشروبات، ألبان وأكثر",
  b1:["عروض الكراتين","وفّر أكثر عند الشراء بالكرتون"],b2:["توصيل لباب بيتك","اطلب الآن واستلم خلال ساعات"],b3:["مشروبات وعصائر","انتعش بأفضل الأسعار"],
  t1:["ألبان وأجبان","طازجة يومياً"],t2:["شاي وقهوة","أجود الأنواع"],picks:"مختارات من"},
 en:{search:"Search products… (sugar, tea, milk)",go:"Search",home:"Home",cats:"Categories",cart:"Cart",orders:"Orders",all:"All products",
@@ -252,7 +252,7 @@ en:{search:"Search products… (sugar, tea, milk)",go:"Search",home:"Home",cats:
  done:"Order received!",doneS:"The Alhuda team will contact you to confirm",orderNo:"Order no.",wa:"Send order on WhatsApp",st:["Received","Preparing","On the way","Delivered"],stP:["Received","Preparing","Ready for pickup","Delivered"],
  noOrders:"No orders yet",unit:"Unit",about:"About",aboutS:"Alhuda Advance Hypermarket — everything for your home in one place at wholesale prices.",
  help:"Help",helpS:"Message us on WhatsApp for help with your order",follow:"Follow us",items:"items",back:"Back",
- u1:"Great prices",u1s:"Wholesale & retail",u2:"Fast delivery",u2s:"To your door",u3:"Safe payment",u3s:"On delivery or transfer",u4:"8,500+ products",u4s:"Food, drinks, dairy & more",
+ best:"Best sellers",u1:"Great prices",u1s:"Wholesale & retail",u2:"Fast delivery",u2s:"To your door",u3:"Safe payment",u3s:"On delivery or transfer",u4:"8,500+ products",u4s:"Food, drinks, dairy & more",
  b1:["Carton deals","Save more when you buy by the carton"],b2:["Delivered to your door","Order now, receive within hours"],b3:["Drinks & juices","Stay refreshed at great prices"],
  t1:["Dairy & cheese","Fresh daily"],t2:["Tea & coffee","Finest blends"],picks:"Picks from"}
 };
@@ -289,7 +289,7 @@ async function load(){
   if(ACCT){try{const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/store_login",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json"},body:JSON.stringify({p_phone:ACCT.phone,p_pass:ACCT.pass})});if(r.ok){const a=await r.json();if(a.length){ACCT.approved=!!a[0].approved;ACCT.shop=a[0].shop_name}else ACCT.approved=false;store.setItem("ah_acct",JSON.stringify(ACCT))}}catch(e){}}
   if(WS()){D.products=D.products.filter(p=>p.u.some(x=>x[0]==="كرتون"));D.products.forEach(p=>{p.u=p.u.filter(x=>x[0]==="كرتون")});const cc={};D.products.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);D.cats.forEach(c=>c.count=cc[c.id]||0);document.body.classList.add("ws")}
   D.cats.forEach(c=>CATS[c.id]=c);
-  D.products.sort((a,b)=>(b.i?1:0)-(a.i?1:0)); /* products with photos first */
+  const rk=p=>(p.o?-1000:0)+(p.s||0)+(p.i?100:0);D.products.sort((a,b)=>rk(b)-rk(a)); /* in stock, best sellers and photos first */
   D.products.forEach(p=>{PM.set(p.id,p);IDX.push(norm(p.n))});
 }
 /* ============ product card ============ */
@@ -338,9 +338,8 @@ function MO(){const ar=L==="ar";return[
  ["#/cat/snacks","linear-gradient(135deg,#ef4444,#fb923c)","#fff",ar?"بسكويت وحلويات":"Biscuits & sweets",ar?"بالحبة أو بالكرتون":"By piece or by carton","b_snacks"],
  ["#/cat/tea","linear-gradient(135deg,#1b1b1b,#3d3d3d)","#ffc128",ar?"شاي وقهوة":"Tea & coffee",ar?"أجود الأنواع":"Top brands","b_tea"]]}
 function railFor(cid){
-  const ph=D.products.filter(p=>p.c===cid&&p.i&&p.u.length>0);
-  if(ph.length<6)return [];
-  const step=Math.max(1,Math.floor(ph.length/12)),pk=[];for(let i=0;i<ph.length&&pk.length<12;i+=step)pk.push(ph[i]);return pk;
+  const ph=D.products.filter(p=>p.c===cid&&p.i&&!p.o&&p.u.length>0);
+  return ph.length<6?[]:ph.slice(0,12);
 }
 function railForOld(cid){
   const all=D.products.filter(p=>p.c===cid&&p.u.length>1);
@@ -355,7 +354,8 @@ function home(){
   <h3 class="sec">${t("cats")}<a href="#/cats">${t("all")} ›</a></h3>
   <div class="cb"><div class="cats">${c.map(x=>`<a class="cat" href="#/cat/${x.id}"><div class="c" style="background:${TINT[x.id]}">${UIT.has(x.id)?`<img src="img/ui/t_${x.id}.webp" alt="" loading="lazy">`:x.icon}</div>${esc(x[L])}</a>`).join("")}</div></div>
   <div class="usp"><div><i>🏷️</i><p style="margin:0"><b>${t("u1")}</b><span>${t("u1s")}</span></p></div><div><i>🛵</i><p style="margin:0"><b>${t("u2")}</b><span>${t("u2s")}</span></p></div><div><i>💵</i><p style="margin:0"><b>${t("u3")}</b><span>${t("u3s")}</span></p></div><div><i>📦</i><p style="margin:0"><b>${t("u4")}</b><span>${t("u4s")}</span></p></div></div>
-  ${["grocery","drinks","dairy","snacks","tea","icecream"].map(id=>{const r=railFor(id);return r.length?`<h3 class="sec">${t("picks")} ${esc(CATS[id][L])}<a href="#/cat/${id}">${t("all")} ›</a></h3><div class="rail">${r.map(card).join("")}</div>`:""}).join("")}`;
+  ${(()=>{const b=D.products.filter(p=>p.i&&!p.o&&p.s>0&&p.u.length).slice(0,16);return b.length>=6?`<h3 class="sec">🔥 ${t("best")}</h3><div class="rail">${b.map(card).join("")}</div>`:""})()}
+  ${D.cats.map(x=>x.id).filter(id=>id!=="other").map(id=>{const r=railFor(id);return r.length?`<h3 class="sec">${t("picks")} ${esc(CATS[id][L])}<a href="#/cat/${id}">${t("all")} ›</a></h3><div class="rail">${r.map(card).join("")}</div>`:""}).join("")}`;
 }
 let slideT;function startSlides(){clearInterval(slideT);const s=document.querySelectorAll("#slides .sl"),d=document.querySelectorAll("#slides .dots i");if(!s.length)return;let i=0;slideT=setInterval(()=>{if(!document.body.contains(s[0])){clearInterval(slideT);return}s[i].classList.remove("on");d[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on");d[i].classList.add("on")},4200)}
 function catsPage(){
