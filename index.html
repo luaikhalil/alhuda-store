@@ -196,6 +196,7 @@ footer .g{display:grid;gap:18px}
     <a href="#/" class="logo"><i>ه</i><span id="brand">الهدى أدفانس</span></a>
     <form class="search" id="sf" autocomplete="off"><input id="q" type="search" enterkeyhint="search"><button type="submit" id="sbtn">بحث</button></form>
     <button class="ib" id="lang" title="Language" aria-label="Language">EN</button>
+    <a class="ib hl" href="#/account" aria-label="Account">🏪<em class="lb" id="lba">حساب الجملة</em></a>
     <a class="ib hl dskonly" href="#/orders" aria-label="Orders">📦<em class="lb" id="lbo">طلباتي</em></a>
     <a class="ib hl" href="#/cart" aria-label="Cart">🛒<em class="lb" id="lbc">السلة</em><span class="badge" id="cb" hidden>0</span></a>
   </div>
@@ -261,6 +262,8 @@ const store=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t
 let L=store.getItem("ah_lang")||"ar", D=null, CATS={}, IDX=[];
 let cart=JSON.parse(store.getItem("ah_cart")||"{}");     // key "id|unit" -> qty
 let myOrders=JSON.parse(store.getItem("ah_orders")||"[]");
+let ACCT=JSON.parse(store.getItem("ah_acct")||"null");
+const WS=()=>!!(ACCT&&ACCT.approved);
 let pick={};   // product id -> chosen unit
 const $=s=>document.querySelector(s), t=k=>T[L][k];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -269,11 +272,22 @@ const cur=()=>CONFIG.currency[L];
 const norm=s=>s.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ً-ْ]/g,"").replace(/\s+/g," ").trim();
 const save=()=>{store.setItem("ah_cart",JSON.stringify(cart));renderBadge()};
 const uname=u=>(L==="ar"?D.units_ar:D.units_en)[u]||u;
+const W={ar:{acct:"حساب الجملة",login:"دخول",reg:"تسجيل متجر جملة",logout:"تسجيل الخروج",shop:"اسم المحل / الشركة",owner:"اسم المسؤول",phone:"رقم الجوال",pass:"كلمة المرور (6 أحرف على الأقل)",addr:"عنوان المحل",
+ intro:"حساب الجملة للمحلات: أسعار الكراتين فقط، والحد الأدنى للطلب كرتون واحد من أي منتج.",pending:"تم استلام طلب التسجيل. سنراجع حسابك ونفعّله قريباً، وسيظهر لك سعر الكرتون بعد التفعيل.",
+ active:"حسابك مفعّل — تظهر لك أسعار الكراتين فقط",bad:"رقم الجوال أو كلمة المرور غير صحيحة، أو الحساب مقفل مؤقتاً",exists:"هذا الرقم مسجل من قبل",invalid:"تحقق من البيانات (الجوال، كلمة المرور 6 أحرف على الأقل، اسم المحل)",
+ bar:"🏪 حساب جملة — الأسعار بالكرتون فقط · الحد الأدنى كرتون واحد",newq:"ليس لديك حساب؟",haveq:"لديك حساب؟",refresh:"تحديث حالة الحساب",err:"تعذر إتمام الطلب، حاول مرة أخرى",authErr:"سجّل الدخول من جديد"},
+ en:{acct:"Wholesale",login:"Log in",reg:"Register a wholesale shop",logout:"Log out",shop:"Shop / company name",owner:"Contact person",phone:"Mobile number",pass:"Password (min 6 characters)",addr:"Shop address",
+ intro:"Wholesale accounts for shops: carton prices only, minimum order is 1 carton of any product.",pending:"Registration received. We will review and activate your account; carton prices appear once it is approved.",
+ active:"Your account is active — carton prices only",bad:"Wrong number or password, or the account is temporarily locked",exists:"This number is already registered",invalid:"Check your details (mobile, password of 6+ characters, shop name)",
+ bar:"🏪 Wholesale account — carton prices only · minimum 1 carton",newq:"No account?",haveq:"Have an account?",refresh:"Refresh account status",err:"Could not place the order, try again",authErr:"Please log in again"}};
+const w=k=>W[L][k];
 const PM=new Map();
 /* ============ data ============ */
 async function load(){
   $("#app").innerHTML='<div class="grid" style="margin-top:20px">'+'<div class="sk"></div>'.repeat(8)+'</div>';
   const r=await fetch("catalog.json");D=await r.json();
+  if(ACCT){try{const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/store_login",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json"},body:JSON.stringify({p_phone:ACCT.phone,p_pass:ACCT.pass})});if(r.ok){const a=await r.json();if(a.length){ACCT.approved=!!a[0].approved;ACCT.shop=a[0].shop_name}else ACCT.approved=false;store.setItem("ah_acct",JSON.stringify(ACCT))}}catch(e){}}
+  if(WS()){D.products=D.products.filter(p=>p.u.some(x=>x[0]==="كرتون"));D.products.forEach(p=>{p.u=p.u.filter(x=>x[0]==="كرتون")});const cc={};D.products.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);D.cats.forEach(c=>c.count=cc[c.id]||0);document.body.classList.add("ws")}
   D.cats.forEach(c=>CATS[c.id]=c);
   D.products.sort((a,b)=>(b.i?1:0)-(a.i?1:0)); /* products with photos first */
   D.products.forEach(p=>{PM.set(p.id,p);IDX.push(norm(p.n))});
@@ -283,7 +297,7 @@ function defUnit(p){const u=p.u.find(x=>x[0]==="حبه");return (u||p.u[0])[0]}
 function priceOf(p,u){const x=p.u.find(y=>y[0]===u);return x?x[1]:p.u[0][1]}
 function card(p){
   const u=pick[p.id]||defUnit(p), price=priceOf(p,u), q=cart[p.id+"|"+u]||0, c=CATS[p.c];
-  const tag=(u==="كرتون")?`<span class="tag">${uname(u)}</span>`:"";
+  const pk=(p.u.find(x=>x[0]===u)||[])[2];const tag=(u==="كرتون")?`<span class="tag">${uname(u)}${pk>1?" · "+pk:""}</span>`:"";
   const img=(CONFIG.imageBase&&p.i)?`<img loading="lazy" src="${CONFIG.imageBase}${p.id}.jpg" alt="" onerror="this.remove()">`:"";
   const units=p.u.length>1?`<div class="units">${p.u.map(x=>`<button data-act="unit" data-id="${p.id}" data-u="${esc(x[0])}" class="${x[0]===u?"on":""}">${esc(uname(x[0]))}</button>`).join("")}</div>`:`<div class="units"><button class="on" style="cursor:default">${esc(uname(u))}</button></div>`;
   const act=q?`<div class="qty"><button data-act="dec" data-id="${p.id}" data-u="${esc(u)}">−</button><span>${q}</span><button data-act="inc" data-id="${p.id}" data-u="${esc(u)}">+</button></div>`:`<button class="add" data-act="inc" data-id="${p.id}" data-u="${esc(u)}">${t("add")}</button>`;
@@ -313,6 +327,7 @@ function view(){
   if(route==="checkout")return checkout();
   if(route==="done")return done(decodeURIComponent(arg));
   if(route==="orders")return ordersPage();
+  if(route==="account")return accountPage();
   home();
 }
 const UIT=new Set(["dairy","drinks","snacks","tea","icecream","grocery"]);
@@ -378,7 +393,7 @@ function cartPage(){
 let CK={method:"delivery",zone:"near",pay:"cod"};
 function checkout(){
   if(!count()){location.hash="#/cart";return}
-  const prof=JSON.parse(store.getItem("ah_prof")||"{}");
+  const prof=WS()?{name:ACCT.shop,phone:ACCT.phone,addr:(JSON.parse(store.getItem("ah_prof")||"{}").addr||"")}:JSON.parse(store.getItem("ah_prof")||"{}");
   $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("checkout")}</h1><div class="cols"><div class="f">
    <div class="box f"><h4>${t("method")}</h4>
     <label class="opt ${CK.method==="delivery"?"on":""}"><input type="radio" name="m" value="delivery" ${CK.method==="delivery"?"checked":""}><span>🛵 <b>${t("delivery")}</b></span></label>
@@ -396,10 +411,26 @@ function checkout(){
   document.querySelectorAll('input[name=m],input[name=p],#cz').forEach(e=>e.onchange=()=>{CK.method=document.querySelector('input[name=m]:checked').value;CK.pay=document.querySelector('input[name=p]:checked').value;CK.zone=$("#cz").value;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));sum()});
   sum();
 }
+
+async function rpc(fn,body){const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("rpc"+r.status);return r.json()}
+function accountPage(){
+  const bx=h=>`<div class="box f" style="max-width:520px;margin:18px auto">${h}</div>`;
+  if(ACCT){
+    $("#app").innerHTML=bx(`<h2 style="margin:0">🏪 ${esc(ACCT.shop||ACCT.phone)}</h2><p style="margin:0;color:var(--mut)">${esc(ACCT.phone)}</p><div class="${ACCT.approved?"":"err"}" style="${ACCT.approved?"color:#15803d;font-weight:700":""}">${ACCT.approved?w("active"):w("pending")}</div>${ACCT.approved?"":`<button class="btn" id="wr">${w("refresh")}</button>`}<button class="btn dk" id="wo">${w("logout")}</button>`);
+    $("#wo").onclick=()=>{store.setItem("ah_acct","null");cart={};save();location.hash="#/";location.reload()};
+    if($("#wr"))$("#wr").onclick=()=>location.reload();
+    return;
+  }
+  $("#app").innerHTML=bx(`<h2 style="margin:0">🏪 ${w("acct")}</h2><p style="margin:0;color:var(--mut)">${w("intro")}</p>
+   <form id="wl" class="f"><h4 style="margin:6px 0 0">${w("login")}</h4><label>${w("phone")}<input id="lp" type="tel" inputmode="tel" required></label><label>${w("pass").split(" (")[0]}<input id="lw" type="password" required></label><div class="err" id="le"></div><button class="btn dk">${w("login")}</button></form>`)
+   +bx(`<form id="wg" class="f"><h4 style="margin:0">${w("reg")}</h4><label>${w("shop")}<input id="rs" required></label><label>${w("owner")}<input id="ro"></label><label>${w("phone")}<input id="rp" type="tel" inputmode="tel" required></label><label>${w("addr")}<input id="ra"></label><label>${w("pass")}<input id="rw" type="password" minlength="6" required></label><div class="err" id="re"></div><button class="btn">${w("reg")}</button></form>`);
+  $("#wl").onsubmit=async e=>{e.preventDefault();const p=$("#lp").value.trim(),pw=$("#lw").value;try{const a=await rpc("store_login",{p_phone:p,p_pass:pw});if(!a.length){$("#le").textContent=w("bad");return}ACCT={phone:p.replace(/[^0-9+]/g,""),pass:pw,shop:a[0].shop_name,approved:!!a[0].approved};store.setItem("ah_acct",JSON.stringify(ACCT));cart={};save();location.hash="#/account";location.reload()}catch(x){$("#le").textContent=w("bad")}};
+  $("#wg").onsubmit=async e=>{e.preventDefault();const p=$("#rp").value.trim(),pw=$("#rw").value;try{const r=await rpc("store_register",{p_phone:p,p_pass:pw,p_shop:$("#rs").value.trim(),p_owner:$("#ro").value.trim(),p_address:$("#ra").value.trim()});if(r==="ok"){ACCT={phone:p.replace(/[^0-9+]/g,""),pass:pw,shop:$("#rs").value.trim(),approved:false};store.setItem("ah_acct",JSON.stringify(ACCT));accountPage()}else $("#re").textContent=w(r==="exists"?"exists":"invalid")}catch(x){$("#re").textContent=w("invalid")}};
+}
 function totals(){const st=subtotal(),fee=CK.method==="delivery"?zoneFee(CK.zone):0;return{st,fee,total:st+fee}}
 function sum(){
   $("#dz").style.display=CK.method==="delivery"?"grid":"none";
-  const x=totals(),low=CK.method==="delivery"&&x.st<CONFIG.minOrder;
+  const x=totals(),low=!WS()&&CK.method==="delivery"&&x.st<CONFIG.minOrder;
   $("#sum").innerHTML=`<h4>${t("total")}</h4><div class="line"><span>${t("sub")} (${count()})</span><span>${fmt(x.st)} ${cur()}</span></div><div class="line"><span>${t("fee")}</span><span>${fmt(x.fee)} ${cur()}</span></div><div class="line t"><span>${t("total")}</span><span>${fmt(x.total)} ${cur()}</span></div><div class="err" id="er">${low?`${t("min")}: ${fmt(CONFIG.minOrder)} ${cur()}`:""}</div><button class="btn dk" id="place" ${low?"disabled":""}>${t("place")}</button>`;
   $("#place").onclick=place;
 }
@@ -415,7 +446,10 @@ async function place(){
   store.setItem("ah_prof",JSON.stringify({name,phone,addr}));
   $("#place").disabled=true;$("#place").textContent="…";
   let sent=false;
-  if(CONFIG.supabaseUrl){
+  if(WS()){
+    try{const r=await rpc("store_wholesale_order",{p_phone:ACCT.phone,p_pass:ACCT.pass,p_order_no:no,p_method:o.method,p_zone:o.zone,p_address:o.address,p_notes:o.notes,p_payment:o.payment,p_subtotal:o.subtotal,p_fee:o.fee,p_total:o.total,p_items:o.items});
+      if(r!=="ok"){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").textContent=r==="auth"||r==="pending"?w(r==="auth"?"authErr":"pending"):w("err");return}sent=true}catch(e){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").textContent=w("err");return}
+  }else if(CONFIG.supabaseUrl){
     try{const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/store_orders",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({order_no:no,customer_name:name,phone,method:o.method,zone:o.zone,address:o.address,notes:o.notes,payment:o.payment,subtotal:o.subtotal,delivery_fee:o.fee,total:o.total,items:o.items})});sent=r.ok}catch(e){}
   }
   o.sent=sent;myOrders.unshift(o);store.setItem("ah_orders",JSON.stringify(myOrders.slice(0,30)));
@@ -439,10 +473,10 @@ async function ordersPage(){
 /* ============ shell ============ */
 function shell(){
   document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
-  $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";$("#lbo").textContent=L==="ar"?"طلباتي":"Orders";$("#lbc").textContent=L==="ar"?"السلة":"Cart";
-  $("#subbar").innerHTML=`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`;
+  $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";$("#lbo").textContent=L==="ar"?"طلباتي":"Orders";$("#lbc").textContent=L==="ar"?"السلة":"Cart";$("#lba").textContent=ACCT&&ACCT.shop?ACCT.shop.slice(0,12):w("acct");
+  $("#subbar").innerHTML=WS()?`<span>${w("bar")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`:`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`;
   if(D)$("#nav").innerHTML=`<a href="#/">${t("home")}</a>`+D.cats.filter(c=>c.count&&c.id!=="other").map(c=>`<a href="#/cat/${c.id}">${c.icon} ${esc(c[L])}</a>`).join("");
-  $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
+  $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["account","#/account","🏪",w("acct")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
   $("#f1").textContent=t("about");$("#f2").textContent=t("aboutS");$("#f3").textContent=t("help");$("#f4").textContent=t("helpS");$("#f5").textContent=t("hrs");$("#f6").textContent=CONFIG.hours[L];$("#f7").innerHTML=L==="ar"?"صور بعض المنتجات من <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (رخصة CC BY-SA)":"Some product photos from <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (CC BY-SA)";
   renderBadge();
 }

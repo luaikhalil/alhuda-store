@@ -21,7 +21,7 @@ ul{margin:8px 0;padding-inline-start:18px;font-size:14px}.f{display:flex;gap:8px
 /* Fill in the same values as index.html CONFIG */
 const URL_="https://aulwgntjxvfajdppawss.supabase.co",ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bHdnbnRqeHZmYWpkcHBhd3NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NjAwNjEsImV4cCI6MjExMzEzNjA2MX0.kcMnL-cWfZkpbO8hfZ7tBHdOmdZJxrU0WF4VpIJkflI";
 const SL={new:"جديد",confirmed:"مؤكد",preparing:"قيد التجهيز",out:"في الطريق",ready:"جاهز للاستلام",delivered:"تم التسليم",cancelled:"ملغي"};
-let tok=sessionStorage.getItem("ah_tok"),rows=[],flt="new";
+let tok=sessionStorage.getItem("ah_tok"),rows=[],accts=[],flt="new";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const H=()=>({apikey:ANON,Authorization:"Bearer "+tok,"Content-Type":"application/json"});
 function login(){
@@ -33,13 +33,25 @@ async function go(){
   $("#rf").hidden=$("#lo").hidden=false;
   const r=await fetch(URL_+"/rest/v1/store_orders?select=*&order=created_at.desc&limit=200",{headers:H()});
   if(r.status===401){sessionStorage.removeItem("ah_tok");tok=null;return login()}
-  rows=await r.json();draw();
+  rows=await r.json();
+  try{const a=await fetch(URL_+"/rest/v1/store_accounts?select=*&order=created_at.desc&limit=300",{headers:H()});if(a.ok)accts=await a.json()}catch(e){}
+  draw();
 }
 function draw(){
   const cnt=s=>rows.filter(o=>s==="all"||o.status===s).length;
-  const tabs=["new","confirmed","preparing","out","ready","delivered","cancelled","all"].map(s=>`<button class="${s===flt?"on":""}" data-f="${s}">${s==="all"?"الكل":SL[s]} (${cnt(s)})</button>`).join("");
+  const pend=accts.filter(a=>!a.approved).length;
+  const tabs=["new","confirmed","preparing","out","ready","delivered","cancelled","all"].map(s=>`<button class="${s===flt?"on":""}" data-f="${s}">${s==="all"?"الكل":SL[s]} (${cnt(s)})</button>`).join("")+`<button class="${flt==="acct"?"on":""}" data-f="acct">🏪 حسابات الجملة (${accts.length})${pend?` ⚠️ ${pend} بانتظار الموافقة`:""}</button>`;
+  if(flt==="acct"){
+    $("#m").innerHTML=`<div class="tabs">${tabs}</div>`+(accts.length?accts.map(a=>`<div class="o ${a.approved?"delivered":"new"}" style="${a.approved?"opacity:1":""}"><div class="r"><b>🏪 ${esc(a.shop_name)}</b><span class="m">${new Date(a.created_at).toLocaleString("ar")}</span></div>
+    <div class="r"><span>👤 ${esc(a.owner_name)} · <a href="tel:${esc(a.phone)}">${esc(a.phone)}</a></span><b>${a.approved?"✅ مفعّل":"⏳ بانتظار الموافقة"}</b></div>
+    <div class="m">📍 ${esc(a.address)}</div>
+    <div class="f">${a.approved?`<button class="b" data-ac="off" data-id="${a.id}">إيقاف الحساب</button>`:`<button class="b" data-ac="on" data-id="${a.id}">✅ موافقة وتفعيل</button>`}
+    <a class="b noprint" target="_blank" rel="noopener" href="https://wa.me/${esc(a.phone.replace(/^\+/,""))}">واتساب</a>
+    <button class="b" style="background:#e11d48;color:#fff" data-ac="del" data-id="${a.id}">حذف</button></div></div>`).join(""):'<p style="text-align:center;color:#6b7280;margin-top:40px">لا توجد حسابات جملة</p>');
+    return;
+  }
   const list=rows.filter(o=>flt==="all"||o.status===flt);
-  $("#m").innerHTML=`<div class="tabs">${tabs}</div>`+(list.length?list.map(o=>`<div class="o ${o.status}"><div class="r"><b>${esc(o.order_no)}</b><span class="m">${new Date(o.created_at).toLocaleString("ar")}</span></div>
+  $("#m").innerHTML=`<div class="tabs">${tabs}</div>`+(list.length?list.map(o=>`<div class="o ${o.status}"><div class="r"><b>${esc(o.order_no)}${o.customer_type==="wholesale"?" · 🏪 جملة":""}</b><span class="m">${new Date(o.created_at).toLocaleString("ar")}</span></div>
   <div class="r"><span>👤 ${esc(o.customer_name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></span><b>${Number(o.total).toLocaleString("en-US")} ر.ي</b></div>
   <div class="m">${o.method==="delivery"?"🛵 توصيل — "+esc(o.zone||"")+" — "+esc(o.address):"🏬 استلام من المحل"} · ${o.payment==="cod"?"💵 عند الاستلام":"🏦 حوالة"}</div>
   ${o.notes?`<div class="m">📝 ${esc(o.notes)}</div>`:""}
@@ -49,7 +61,11 @@ function draw(){
   <a class="b noprint" target="_blank" rel="noopener" href="https://wa.me/${esc(o.phone.replace(/^\+/,""))}?text=${encodeURIComponent("مرحباً "+o.customer_name+"، بخصوص طلبك "+o.order_no+" من الهدى أدفانس")}">واتساب</a>
   <button class="b noprint" onclick="window.print()">طباعة</button></div></div>`).join(""):'<p style="text-align:center;color:#6b7280;margin-top:40px">لا توجد طلبات</p>');
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){flt=b.dataset.f;draw()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-f]");if(b){flt=b.dataset.f;draw();return}
+  const c=e.target.closest("[data-ac]");if(!c)return;const id=c.dataset.id,k=c.dataset.ac;
+  if(k==="del"&&!confirm("حذف هذا الحساب نهائياً؟"))return;
+  const r=k==="del"?await fetch(URL_+"/rest/v1/store_accounts?id=eq."+id,{method:"DELETE",headers:{...H(),Prefer:"return=minimal"}}):await fetch(URL_+"/rest/v1/store_accounts?id=eq."+id,{method:"PATCH",headers:{...H(),Prefer:"return=minimal"},body:JSON.stringify({approved:k==="on"})});
+  if(r.ok){if(k==="del")accts=accts.filter(a=>a.id!=id);else accts.find(a=>a.id==id).approved=(k==="on");draw()}else alert("تعذر الحفظ")});
 document.addEventListener("change",async e=>{const s=e.target.closest("select[data-id]");if(!s)return;
   const r=await fetch(URL_+"/rest/v1/store_orders?id=eq."+s.dataset.id,{method:"PATCH",headers:{...H(),Prefer:"return=minimal"},body:JSON.stringify({status:s.value,updated_at:new Date().toISOString()})});
   if(r.ok){rows.find(o=>o.id==s.dataset.id).status=s.value;draw()}else alert("تعذر الحفظ")});
