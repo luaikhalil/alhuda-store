@@ -26,6 +26,7 @@ a{color:inherit;text-decoration:none}
 .search input{flex:1;border:0;padding:11px 12px;outline:0;min-width:0;background:transparent}
 .search button{padding:0 14px;background:var(--ink);color:var(--y);font-weight:700}
 .ib{position:relative;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:21px}
+.dskonly{display:none!important}@media(min-width:800px){.dskonly{display:flex!important}}
 .ib:hover{background:rgba(0,0,0,.07)}
 .badge{position:absolute;top:2px;inset-inline-end:0;background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px;font-weight:700}
 .sub{background:#fff;border-bottom:1px solid var(--line);font-size:13px}
@@ -53,6 +54,36 @@ a{color:inherit;text-decoration:none}
 @media(min-width:800px){.side{display:grid;grid-template-rows:1fr 1fr}}
 .tile{border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
 .tile b{font-size:18px}.tile span{font-size:13px;opacity:.85}.tile em{position:absolute;inset-inline-end:10px;bottom:-6px;font-size:68px;font-style:normal}
+/* ===== noon-style home ===== */
+.mo{display:flex;gap:10px;margin:14px 0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+.mo::-webkit-scrollbar{display:none}
+.mo a{position:relative;overflow:hidden;border-radius:16px;flex:0 0 80%;height:210px;padding:18px;scroll-snap-align:start;color:#fff;display:block}
+.mo h2{margin:0;font-size:clamp(20px,5vw,26px);line-height:1.2;max-width:62%}
+.mo p{margin:6px 0 12px;font-size:13px;opacity:.92;max-width:60%}
+.mo .cta{display:inline-block;background:#fff;color:#1b1b1b;border-radius:99px;padding:7px 15px;font-weight:800;font-size:13px}
+.mo img{position:absolute;bottom:0;inset-inline-end:0;height:92%;width:auto;pointer-events:none}
+@media(min-width:800px){
+ .mo{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:210px 210px;overflow:visible;gap:12px}
+ .mo a{flex:none;height:auto;padding:22px}
+ .mo .a1{grid-column:1;grid-row:1/3}.mo .a2{grid-column:2;grid-row:1/3}.mo .a3{grid-column:3;grid-row:1/3}
+ .mo .a4{grid-column:4/6;grid-row:1}.mo .a5{grid-column:4/6;grid-row:2}
+ .mo .a1 h2,.mo .a2 h2,.mo .a3 h2{font-size:clamp(22px,2.1vw,30px);max-width:100%}
+ .mo .a1 p,.mo .a2 p,.mo .a3 p{max-width:100%}
+ .mo .a1 img,.mo .a2 img,.mo .a3 img{inset-inline-end:50%;transform:translateX(50%);height:70%;max-width:94%;object-fit:contain}
+ [dir=rtl] .mo .a1 img,[dir=rtl] .mo .a2 img,[dir=rtl] .mo .a3 img{transform:translateX(-50%);inset-inline-end:auto;left:50%}
+ .mo .a4 img,.mo .a5 img{height:auto;max-height:94%;max-width:58%;object-fit:contain}
+ .mo .a4 h2,.mo .a5 h2,.mo .a4 p,.mo .a5 p{max-width:46%}
+ .mo h2{font-size:clamp(20px,1.9vw,28px)}
+}
+.cb{background:#fff8e1;border-radius:16px;padding:14px 6px 8px;margin:6px 0 14px}
+.cb .cats{padding:0 10px 4px;gap:10px}
+.cb .cat{width:92px}
+.cb .cat .c{width:80px;height:80px;border-radius:20px;overflow:hidden;position:relative}
+.cb .cat .c img{width:88%;height:88%;object-fit:contain}
+@media(min-width:800px){.cb .cats{gap:18px;justify-content:space-between}.cb .cat{width:124px;font-size:14px}.cb .cat .c{width:110px;height:110px;border-radius:24px}}
+.ib.hl{width:auto;padding:0 10px;gap:6px;display:flex;align-items:center;white-space:nowrap}
+.ib.hl .lb{font-style:normal;font-size:14px;font-weight:700;display:none}
+@media(min-width:800px){.ib.hl .lb{display:inline}}
 /* usp */
 .usp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 14px}
 @media(min-width:800px){.usp{grid-template-columns:repeat(4,1fr)}}
@@ -159,7 +190,8 @@ footer .g{display:grid;gap:18px}
     <a href="#/" class="logo"><i>ه</i><span id="brand">الهدى أدفانس</span></a>
     <form class="search" id="sf" autocomplete="off"><input id="q" type="search" enterkeyhint="search"><button type="submit" id="sbtn">بحث</button></form>
     <button class="ib" id="lang" title="Language" aria-label="Language">EN</button>
-    <a class="ib" href="#/cart" aria-label="Cart">🛒<span class="badge" id="cb" hidden>0</span></a>
+    <a class="ib hl dskonly" href="#/orders" aria-label="Orders">📦<em class="lb" id="lbo">طلباتي</em></a>
+    <a class="ib hl" href="#/cart" aria-label="Cart">🛒<em class="lb" id="lbc">السلة</em><span class="badge" id="cb" hidden>0</span></a>
   </div>
 </header>
 <div class="sub"><div class="wrap" id="subbar"></div></div>
@@ -188,7 +220,7 @@ const CONFIG={
 };
 /* ============ i18n ============ */
 const T={
-ar:{search:"ابحث عن منتج… (سكر، شاي، شامبو)",go:"بحث",home:"الرئيسية",cats:"الأقسام",cart:"السلة",orders:"طلباتي",all:"كل المنتجات",
+ar:{search:"ابحث عن منتج… (سكر، شاي، حليب)",go:"بحث",home:"الرئيسية",cats:"الأقسام",cart:"السلة",orders:"طلباتي",all:"كل المنتجات",
  deliv:"توصيل",free:"طلبات التوصيل داخل المدينة",pay:"الدفع عند الاستلام",pays:"أو حوالة",hrs:"ساعات العمل",shopnow:"تسوّق الآن",
  add:"أضف للسلة",sort:"الترتيب",s0:"الأكثر صلة",s1:"السعر: الأقل",s2:"السعر: الأعلى",more:"عرض المزيد",res:"نتيجة",none:"لا توجد نتائج",noneS:"جرّب كلمة أخرى أو تصفّح الأقسام",
  empty:"سلتك فارغة",emptyS:"أضف منتجات لتبدأ",sub:"المجموع الفرعي",fee:"رسوم التوصيل",total:"الإجمالي",checkout:"إتمام الطلب",rm:"حذف",
@@ -202,7 +234,7 @@ ar:{search:"ابحث عن منتج… (سكر، شاي، شامبو)",go:"بحث
  u1:"أسعار منافسة",u1s:"أسعار الجملة والتجزئة",u2:"توصيل سريع",u2s:"إلى باب بيتك",u3:"دفع آمن",u3s:"عند الاستلام أو حوالة",u4:"+8,500 منتج",u4s:"أغذية، مشروبات، ألبان وأكثر",
  b1:["عروض الكراتين","وفّر أكثر عند الشراء بالكرتون"],b2:["توصيل لباب بيتك","اطلب الآن واستلم خلال ساعات"],b3:["مشروبات وعصائر","انتعش بأفضل الأسعار"],
  t1:["ألبان وأجبان","طازجة يومياً"],t2:["شاي وقهوة","أجود الأنواع"],picks:"مختارات من"},
-en:{search:"Search products… (sugar, tea, shampoo)",go:"Search",home:"Home",cats:"Categories",cart:"Cart",orders:"Orders",all:"All products",
+en:{search:"Search products… (sugar, tea, milk)",go:"Search",home:"Home",cats:"Categories",cart:"Cart",orders:"Orders",all:"All products",
  deliv:"Delivery",free:"Home delivery in the city",pay:"Cash on delivery",pays:"or bank transfer",hrs:"Opening hours",shopnow:"Shop now",
  add:"Add to cart",sort:"Sort",s0:"Most relevant",s1:"Price: low to high",s2:"Price: high to low",more:"Show more",res:"results",none:"No results",noneS:"Try another word or browse categories",
  empty:"Your cart is empty",emptyS:"Add products to get started",sub:"Subtotal",fee:"Delivery fee",total:"Total",checkout:"Checkout",rm:"Remove",
@@ -277,7 +309,19 @@ function view(){
   if(route==="orders")return ordersPage();
   home();
 }
+const UIT=new Set(["dairy","drinks","snacks","tea","icecream","grocery"]);
+function MO(){const ar=L==="ar";return[
+ ["#/cat/grocery","linear-gradient(135deg,#ffc128,#ff8a00)","#1b1b1b",ar?"مواد غذائية أساسية":"Pantry essentials",ar?"أرز، مكرونة، حلاوة وأكثر":"Rice, pasta, halawa & more","b_grocery"],
+ ["#/cat/dairy","linear-gradient(135deg,#2563eb,#60a5fa)","#fff",ar?"ألبان وأجبان":"Dairy & cheese",ar?"طازجة كل يوم":"Fresh every day","b_dairy"],
+ ["#/cat/drinks","linear-gradient(135deg,#0f9d6b,#4ad6a2)","#fff",ar?"مشروبات وعصائر":"Drinks & juice",ar?"باردة ومنعشة":"Cold & refreshing","b_drinks"],
+ ["#/cat/snacks","linear-gradient(135deg,#ef4444,#fb923c)","#fff",ar?"بسكويت وحلويات":"Biscuits & sweets",ar?"بالحبة أو بالكرتون":"By piece or by carton","b_snacks"],
+ ["#/cat/tea","linear-gradient(135deg,#1b1b1b,#3d3d3d)","#ffc128",ar?"شاي وقهوة":"Tea & coffee",ar?"أجود الأنواع":"Top brands","b_tea"]]}
 function railFor(cid){
+  const ph=D.products.filter(p=>p.c===cid&&p.i&&p.u.length>0);
+  if(ph.length<6)return [];
+  const step=Math.max(1,Math.floor(ph.length/12)),pk=[];for(let i=0;i<ph.length&&pk.length<12;i+=step)pk.push(ph[i]);return pk;
+}
+function railForOld(cid){
   const all=D.products.filter(p=>p.c===cid&&p.u.length>1);
   const step=Math.max(1,Math.floor(all.length/12));const pk=[];for(let i=0;i<all.length&&pk.length<12;i+=step)pk.push(all[i]);
   return pk;
@@ -286,13 +330,11 @@ function home(){
   const c=D.cats.filter(x=>x.count>0&&x.id!=="other");
   const bg=[["linear-gradient(120deg,#ffc128,#ff8a00)","#1b1b1b","🛒","b1","#/cat/grocery"],["linear-gradient(120deg,#1b1b1b,#3a3a3a)","#ffc128","🛵","b2","#/cat/dairy"],["linear-gradient(120deg,#2b4cff,#6a5cff)","#fff","🥤","b3","#/cat/drinks"]];
   $("#app").innerHTML=`
-  <div class="hero"><div class="slides" id="slides">${bg.map((b,i)=>`<a class="sl ${i?"":"on"}" href="${b[4]}" style="background:${b[0]};color:${b[1]}"><h2>${t(b[3])[0]}</h2><p>${t(b[3])[1]}</p><span class="cta">${t("shopnow")}</span><span class="big">${b[2]}</span></a>`).join("")}<div class="dots">${bg.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div>
-  <div class="side"><a class="tile" href="#/cat/dairy" style="background:#e0f2fe"><b>${t("t1")[0]}</b><span>${t("t1")[1]}</span><em>🧀</em></a><a class="tile" href="#/cat/tea" style="background:#ffedd5"><b>${t("t2")[0]}</b><span>${t("t2")[1]}</span><em>☕</em></a></div></div>
-  <div class="usp"><div><i>🏷️</i><p style="margin:0"><b>${t("u1")}</b><span>${t("u1s")}</span></p></div><div><i>🛵</i><p style="margin:0"><b>${t("u2")}</b><span>${t("u2s")}</span></p></div><div><i>💵</i><p style="margin:0"><b>${t("u3")}</b><span>${t("u3s")}</span></p></div><div><i>📦</i><p style="margin:0"><b>${t("u4")}</b><span>${t("u4s")}</span></p></div></div>
+  <div class="mo">${MO().map((m,i)=>`<a class="a${i+1}" href="${m[0]}" style="background:${m[1]};color:${m[2]}"><h2>${m[3]}</h2><p>${m[4]}</p><span class="cta">${t("shopnow")}</span><img src="img/ui/${m[5]}.webp" alt="" loading="${i<3?"eager":"lazy"}"></a>`).join("")}</div>
   <h3 class="sec">${t("cats")}<a href="#/cats">${t("all")} ›</a></h3>
-  <div class="cats">${c.map(x=>`<a class="cat" href="#/cat/${x.id}"><div class="c" style="background:${TINT[x.id]}">${x.icon}</div>${esc(x[L])}</a>`).join("")}</div>
-  ${["grocery","drinks","dairy","snacks","tea","icecream"].map(id=>`<h3 class="sec">${t("picks")} ${esc(CATS[id][L])}<a href="#/cat/${id}">${t("all")} ›</a></h3><div class="rail">${railFor(id).map(card).join("")}</div>`).join("")}`;
-  startSlides();
+  <div class="cb"><div class="cats">${c.map(x=>`<a class="cat" href="#/cat/${x.id}"><div class="c" style="background:${TINT[x.id]}">${UIT.has(x.id)?`<img src="img/ui/t_${x.id}.webp" alt="" loading="lazy">`:x.icon}</div>${esc(x[L])}</a>`).join("")}</div></div>
+  <div class="usp"><div><i>🏷️</i><p style="margin:0"><b>${t("u1")}</b><span>${t("u1s")}</span></p></div><div><i>🛵</i><p style="margin:0"><b>${t("u2")}</b><span>${t("u2s")}</span></p></div><div><i>💵</i><p style="margin:0"><b>${t("u3")}</b><span>${t("u3s")}</span></p></div><div><i>📦</i><p style="margin:0"><b>${t("u4")}</b><span>${t("u4s")}</span></p></div></div>
+  ${["grocery","drinks","dairy","snacks","tea","icecream"].map(id=>{const r=railFor(id);return r.length?`<h3 class="sec">${t("picks")} ${esc(CATS[id][L])}<a href="#/cat/${id}">${t("all")} ›</a></h3><div class="rail">${r.map(card).join("")}</div>`:""}).join("")}`;
 }
 let slideT;function startSlides(){clearInterval(slideT);const s=document.querySelectorAll("#slides .sl"),d=document.querySelectorAll("#slides .dots i");if(!s.length)return;let i=0;slideT=setInterval(()=>{if(!document.body.contains(s[0])){clearInterval(slideT);return}s[i].classList.remove("on");d[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on");d[i].classList.add("on")},4200)}
 function catsPage(){
@@ -391,7 +433,7 @@ async function ordersPage(){
 /* ============ shell ============ */
 function shell(){
   document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
-  $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";
+  $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";$("#lbo").textContent=L==="ar"?"طلباتي":"Orders";$("#lbc").textContent=L==="ar"?"السلة":"Cart";
   $("#subbar").innerHTML=`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`;
   if(D)$("#nav").innerHTML=`<a href="#/">${t("home")}</a>`+D.cats.filter(c=>c.count&&c.id!=="other").map(c=>`<a href="#/cat/${c.id}">${c.icon} ${esc(c[L])}</a>`).join("");
   $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
