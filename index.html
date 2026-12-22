@@ -229,7 +229,7 @@ const CONFIG={
 const T={
 ar:{search:"ابحث عن منتج… (سكر، شاي، حليب)",go:"بحث",home:"الرئيسية",cats:"الأقسام",cart:"السلة",orders:"طلباتي",all:"كل المنتجات",
  deliv:"توصيل",free:"طلبات التوصيل داخل المدينة",pay:"الدفع عند الاستلام",pays:"أو حوالة",hrs:"ساعات العمل",shopnow:"تسوّق الآن",
- add:"أضف للسلة",sort:"الترتيب",s0:"الأكثر صلة",s1:"السعر: الأقل",s2:"السعر: الأعلى",more:"عرض المزيد",res:"نتيجة",none:"لا توجد نتائج",noneS:"جرّب كلمة أخرى أو تصفّح الأقسام",
+ add:"أضف للسلة",oos:"نفدت الكمية",sort:"الترتيب",s0:"الأكثر صلة",s1:"السعر: الأقل",s2:"السعر: الأعلى",more:"عرض المزيد",res:"نتيجة",none:"لا توجد نتائج",noneS:"جرّب كلمة أخرى أو تصفّح الأقسام",
  empty:"سلتك فارغة",emptyS:"أضف منتجات لتبدأ",sub:"المجموع الفرعي",fee:"رسوم التوصيل",total:"الإجمالي",checkout:"إتمام الطلب",rm:"حذف",
  min:"الحد الأدنى للتوصيل",toast:"تمت الإضافة للسلة",
  name:"الاسم",phone:"رقم الهاتف / واتساب",method:"طريقة الاستلام",delivery:"توصيل للمنزل",pickup:"استلام من المحل",pickupS:"مجاناً — جاهز خلال ساعة",
@@ -243,7 +243,7 @@ ar:{search:"ابحث عن منتج… (سكر، شاي، حليب)",go:"بحث",
  t1:["ألبان وأجبان","طازجة يومياً"],t2:["شاي وقهوة","أجود الأنواع"],picks:"مختارات من"},
 en:{search:"Search products… (sugar, tea, milk)",go:"Search",home:"Home",cats:"Categories",cart:"Cart",orders:"Orders",all:"All products",
  deliv:"Delivery",free:"Home delivery in the city",pay:"Cash on delivery",pays:"or bank transfer",hrs:"Opening hours",shopnow:"Shop now",
- add:"Add to cart",sort:"Sort",s0:"Most relevant",s1:"Price: low to high",s2:"Price: high to low",more:"Show more",res:"results",none:"No results",noneS:"Try another word or browse categories",
+ add:"Add to cart",oos:"Out of stock",sort:"Sort",s0:"Most relevant",s1:"Price: low to high",s2:"Price: high to low",more:"Show more",res:"results",none:"No results",noneS:"Try another word or browse categories",
  empty:"Your cart is empty",emptyS:"Add products to get started",sub:"Subtotal",fee:"Delivery fee",total:"Total",checkout:"Checkout",rm:"Remove",
  min:"Minimum delivery order",toast:"Added to cart",
  name:"Name",phone:"Phone / WhatsApp",method:"Receive by",delivery:"Home delivery",pickup:"Store pickup",pickupS:"Free — ready within an hour",
@@ -286,6 +286,15 @@ const PM=new Map();
 async function load(){
   $("#app").innerHTML='<div class="grid" style="margin-top:20px">'+'<div class="sk"></div>'.repeat(8)+'</div>';
   const r=await fetch("catalog.json");D=await r.json();
+  try{const sb=(p)=>fetch(CONFIG.supabaseUrl+"/rest/v1/"+p,{headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon}}).then(x=>x.ok?x.json():[]);
+    const [ov,st]=await Promise.all([sb("store_overrides?select=*&limit=5000"),sb("store_settings?select=*")]);
+    const S={};st.forEach(x=>S[x.key]=x.value);
+    if(Array.isArray(S.zones)&&S.zones.length)CONFIG.zones=S.zones;if(Number(S.minOrder)>=0&&S.minOrder!=null)CONFIG.minOrder=Number(S.minOrder);
+    window.STORE={open:S.open!==false,banner:S.banner||{ar:"",en:""}};
+    const OV=new Map(ov.map(x=>[x.product_id,x]));
+    D.products=D.products.filter(p=>{const o=OV.get(p.id);if(!o)return true;if(o.hidden)return false;if(o.out===true)p.o=1;else if(o.out===false)p.o=0;
+      if(o.price)p.u.forEach(x=>{if(o.price[x[0]]>0)x[1]=Number(o.price[x[0]])});if(o.photo){p.i=1;p.img=CONFIG.supabaseUrl+"/storage/v1/object/public/pilot/"+o.photo+"?v="+(o.updated_at||"").slice(0,19).replace(/\D/g,"")}return true});
+  }catch(e){window.STORE=window.STORE||{open:true,banner:{ar:"",en:""}}}
   if(ACCT){try{const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/store_login",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json"},body:JSON.stringify({p_phone:ACCT.phone,p_pass:ACCT.pass})});if(r.ok){const a=await r.json();if(a.length){ACCT.approved=!!a[0].approved;ACCT.shop=a[0].shop_name}else ACCT.approved=false;store.setItem("ah_acct",JSON.stringify(ACCT))}}catch(e){}}
   if(WS()){D.products=D.products.filter(p=>p.u.some(x=>x[0]==="كرتون"));D.products.forEach(p=>{p.u=p.u.filter(x=>x[0]==="كرتون")});const cc={};D.products.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);D.cats.forEach(c=>c.count=cc[c.id]||0);document.body.classList.add("ws")}
   D.cats.forEach(c=>CATS[c.id]=c);
@@ -298,9 +307,9 @@ function priceOf(p,u){const x=p.u.find(y=>y[0]===u);return x?x[1]:p.u[0][1]}
 function card(p){
   const u=pick[p.id]||defUnit(p), price=priceOf(p,u), q=cart[p.id+"|"+u]||0, c=CATS[p.c];
   const pk=(p.u.find(x=>x[0]===u)||[])[2];const tag=(u==="كرتون")?`<span class="tag">${uname(u)}${pk>1?" · "+pk:""}</span>`:"";
-  const img=(CONFIG.imageBase&&p.i)?`<img loading="lazy" src="${CONFIG.imageBase}${p.id}.jpg" alt="" onerror="this.remove()">`:"";
+  const img=(CONFIG.imageBase&&p.i)?`<img loading="lazy" src="${p.img||CONFIG.imageBase+p.id+".jpg"}" alt="" onerror="this.remove()">`:"";
   const units=p.u.length>1?`<div class="units">${p.u.map(x=>`<button data-act="unit" data-id="${p.id}" data-u="${esc(x[0])}" class="${x[0]===u?"on":""}">${esc(uname(x[0]))}</button>`).join("")}</div>`:`<div class="units"><button class="on" style="cursor:default">${esc(uname(u))}</button></div>`;
-  const act=q?`<div class="qty"><button data-act="dec" data-id="${p.id}" data-u="${esc(u)}">−</button><span>${q}</span><button data-act="inc" data-id="${p.id}" data-u="${esc(u)}">+</button></div>`:`<button class="add" data-act="inc" data-id="${p.id}" data-u="${esc(u)}">${t("add")}</button>`;
+  const act=p.o?`<button class="add" disabled style="opacity:.55;cursor:not-allowed;background:#9ca3af">${t("oos")}</button>`:q?`<div class="qty"><button data-act="dec" data-id="${p.id}" data-u="${esc(u)}">−</button><span>${q}</span><button data-act="inc" data-id="${p.id}" data-u="${esc(u)}">+</button></div>`:`<button class="add" data-act="inc" data-id="${p.id}" data-u="${esc(u)}">${t("add")}</button>`;
   return `<div class="p" id="p${p.id}"><div class="pimg" style="background:${TINT[p.c]}">${tag}${c.icon}${img}</div><div class="pb"><div class="pn" title="${esc(p.n)}">${esc(p.n)}</div>${units}<div class="pr"><b>${fmt(price)}</b><small>${cur()}</small></div>${act}</div></div>`;
 }
 function refreshCard(id){const p=PM.get(id),el=document.getElementById("p"+id);if(el){const d=document.createElement("div");d.innerHTML=card(p);el.replaceWith(d.firstChild)}}
@@ -436,6 +445,7 @@ function sum(){
 }
 function newNo(){const d=new Date();return "AH"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.floor(1000+Math.random()*9000)}
 async function place(){
+  if(window.STORE&&!STORE.open){alert(L==="ar"?"المتجر مغلق حالياً، يرجى المحاولة لاحقاً":"The store is closed right now, please try later");return}
   const name=$("#cn").value.trim(),phone=$("#cp").value.replace(/[\s-]/g,""),addr=$("#ca").value.trim(),err=$("#er");
   if(name.length<2){err.textContent=t("needName");return}
   if(!/^\+?\d{7,15}$/.test(phone)){err.textContent=t("needPhone");return}
@@ -474,7 +484,7 @@ async function ordersPage(){
 function shell(){
   document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
   $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";$("#lbo").textContent=L==="ar"?"طلباتي":"Orders";$("#lbc").textContent=L==="ar"?"السلة":"Cart";$("#lba").textContent=ACCT&&ACCT.shop?ACCT.shop.slice(0,12):w("acct");
-  $("#subbar").innerHTML=WS()?`<span>${w("bar")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`:`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`;
+  $("#subbar").innerHTML=((window.STORE&&(!STORE.open||(STORE.banner&&STORE.banner[L])))?`<span style="flex-basis:100%;font-weight:700;color:${STORE.open?"#92400e":"#b91c1c"}">${STORE.open?"📢 "+esc(STORE.banner[L]):"⛔ "+(L==="ar"?"المتجر مغلق حالياً — لا يمكن إرسال الطلبات":"Store is closed — orders are paused")}</span>`:"")+(WS()?`<span>${w("bar")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`:`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`);
   if(D)$("#nav").innerHTML=`<a href="#/">${t("home")}</a>`+D.cats.filter(c=>c.count&&c.id!=="other").map(c=>`<a href="#/cat/${c.id}">${c.icon} ${esc(c[L])}</a>`).join("");
   $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["account","#/account","🏪",w("acct")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
   $("#f1").textContent=t("about");$("#f2").textContent=t("aboutS");$("#f3").textContent=t("help");$("#f4").textContent=t("helpS");$("#f5").textContent=t("hrs");$("#f6").textContent=CONFIG.hours[L];$("#f7").innerHTML=L==="ar"?"صور بعض المنتجات من <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (رخصة CC BY-SA)":"Some product photos from <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (CC BY-SA)";
