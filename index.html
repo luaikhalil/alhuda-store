@@ -290,7 +290,7 @@ async function load(){
   if(WS()){D.products=D.products.filter(p=>p.u.some(x=>x[0]==="كرتون"));D.products.forEach(p=>{p.u=p.u.filter(x=>x[0]==="كرتون")});const cc={};D.products.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);D.cats.forEach(c=>c.count=cc[c.id]||0);document.body.classList.add("ws")}
   D.cats.forEach(c=>CATS[c.id]=c);
   const rk=p=>(p.o?-1000:0)+(p.s||0)+(p.i?100:0);D.products.sort((a,b)=>rk(b)-rk(a)); /* in stock, best sellers and photos first */
-  D.products.forEach(p=>{PM.set(p.id,p);IDX.push(norm(p.n))});
+  D.products.forEach(p=>{p.n0=p.n;if(p.r&&!WS())p.n=p.r;PM.set(p.id,p);IDX.push(norm(p.n0+' '+p.n))});
 }
 /* ============ product card ============ */
 function defUnit(p){const u=p.u.find(x=>x[0]==="حبه");return (u||p.u[0])[0]}
@@ -442,7 +442,7 @@ async function place(){
   if(CK.method==="delivery"&&addr.length<3){err.textContent=t("needAddr");return}
   const x=totals(),no=newNo();
   const o={no,created:new Date().toISOString(),name,phone,method:CK.method,zone:CK.method==="delivery"?CK.zone:null,address:CK.method==="delivery"?addr:"",notes:$("#cm").value.trim(),payment:CK.pay,subtotal:x.st,fee:x.fee,total:x.total,status:"new",
-    items:cartItems().map(i=>({id:i.p.id,name:i.p.n,unit:i.u,qty:i.q,price:i.price}))};
+    items:cartItems().map(i=>({id:i.p.id,name:i.p.n0||i.p.n,unit:i.u,qty:i.q,price:i.price}))};
   store.setItem("ah_prof",JSON.stringify({name,phone,addr}));
   $("#place").disabled=true;$("#place").textContent="…";
   let sent=false;
