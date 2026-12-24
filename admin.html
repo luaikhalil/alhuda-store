@@ -74,6 +74,7 @@ td small{color:var(--mut);display:block}
 .br{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}.br div{background:#eef0f3;border-radius:99px;height:10px;overflow:hidden}.br div i{display:block;height:100%;background:var(--y);border-radius:99px}.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br small{color:var(--mut);font-weight:400}
 .ol{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.ol span{color:var(--mut)}
 .col{display:flex;align-items:flex-end;gap:3px;height:130px;overflow-x:auto}.cb{flex:1;min-width:14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.cb i{width:100%;background:var(--y);border-radius:4px 4px 0 0;display:block}.cb em{font-style:normal;font-size:10px;color:var(--mut)}.cb small{font-size:9.5px;color:var(--mut)}.h24{height:90px}
+.pwo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:grid;place-items:center;padding:16px}.pwb{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}.pwb h3{margin:0 0 4px}.pwb input{border:1px solid #d1d5db;border-radius:12px;padding:12px;font:inherit}.pwe{color:var(--red);font-size:13px;min-height:16px}.pwa{display:flex;gap:8px}.pwa .btn{flex:1}
 .empty{text-align:center;color:var(--mut);padding:60px 20px;grid-column:1/-1}.empty big{font-size:44px;display:block}
 .login{max-width:380px;margin:9vh auto;background:var(--card);padding:28px;border-radius:22px;display:grid;gap:12px;border:1px solid var(--line);box-shadow:0 10px 40px #0001}
 .login .logo{margin:0 auto 4px;width:56px;height:56px;font-size:26px;border-radius:16px}
@@ -109,7 +110,7 @@ td small{color:var(--mut);display:block}
 @media(max-width:800px){.two{grid-template-columns:1fr}.zr{grid-template-columns:1fr 1fr 80px 36px}}
 @media print{body{background:#fff}header,.stats,.bar,.act,.cb{display:none!important}.grid{display:block}.card{border:1px solid #000;margin-bottom:12px;break-inside:avoid}body.pr .card:not(.pr1){display:none}}
 </style></head><body>
-<header><div class="hd"><div class="logo"><img src="img/brand/icon-180.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><div><h1>لوحة الإدارة<small>الهدى أدفانس — المتجر الإلكتروني</small></h1></div><div class="sp"></div><span class="live" id="lv" hidden></span><button class="ib" id="snd" hidden title="تنبيه صوتي">🔔</button><button class="ib" id="rf" hidden>🔄 <span>تحديث</span></button><button class="ib" id="lo" hidden>🚪 <span>خروج</span></button></div></header>
+<header><div class="hd"><div class="logo"><img src="img/brand/icon-180.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><div><h1>لوحة الإدارة<small>الهدى أدفانس — المتجر الإلكتروني</small></h1></div><div class="sp"></div><span class="live" id="lv" hidden></span><button class="ib" id="snd" hidden title="تنبيه صوتي">🔔</button><button class="ib" id="rf" hidden>🔄 <span>تحديث</span></button><button class="ib" id="pw" hidden>🔑 <span>كلمة المرور</span></button><button class="ib" id="lo" hidden>🚪 <span>خروج</span></button></div></header>
 <nav class="nav" id="nv" hidden></nav>
 <main id="m"></main>
 <script>
@@ -127,7 +128,7 @@ const norm=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replac
 const tm=d=>{const t=new Date(d),n=new Date(),s=(n-t)/6e4;if(s<1)return"الآن";if(s<60)return"قبل "+Math.floor(s)+" دقيقة";if(s<1440&&t.getDate()===n.getDate())return"اليوم "+t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});return t.toLocaleDateString("en-GB")+" "+t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function beep(){if(!sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.22,.44].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=i%2?880:1175;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.2);o.start(c.currentTime+d);o.stop(c.currentTime+d+.21)})}catch(e){}}
-const HIDE=["#rf","#lo","#snd","#lv","#nv"];
+const HIDE=["#rf","#lo","#snd","#lv","#nv","#pw"];
 function login(){
   HIDE.forEach(s=>$(s).hidden=true);
   $("#m").innerHTML=`<form class="login" id="lf"><div class="logo"><img src="img/brand/icon-180.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><h2>دخول الموظفين</h2><p>الهدى أدفانس — إدارة المتجر الإلكتروني</p><input id="e" type="email" placeholder="البريد الإلكتروني" autocomplete="username" required><input id="p" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><button class="btn">دخول</button><div id="er"></div></form>`;
@@ -220,6 +221,24 @@ function statsHtml(){
   <div class="cols2"><div class="card pad"><h4>🔍 أكثر كلمات البحث</h4>${bars(ST.searches,"k","n")}</div><div class="card pad"><h4>👤 الزوار</h4><div class="br"><span>جدد</span><div><i style="width:${Math.max(3,nr.new/nt*100)}%"></i></div><b>${n0(nr.new)}</b></div><div class="br"><span>عائدون</span><div><i style="width:${Math.max(3,nr.ret/nt*100)}%"></i></div><b>${n0(nr.ret)}</b></div><h4 style="margin-top:14px">الأجهزة</h4>${bars(ST.devices,"k","n",k=>DV[k]||k)}<h4 style="margin-top:14px">اللغة</h4>${bars(ST.langs,"k","n",k=>k==="ar"?"العربية":k==="en"?"English":k)}<h4 style="margin-top:14px">مصدر الزيارة</h4>${bars(ST.refs,"k","n")}</div></div>`}
 async function drawStats(){if(!CAT)await needCat();await loadStats();if(view==="stats")$("#m").innerHTML=statsHtml()}
 setInterval(async()=>{if(tok&&!document.hidden&&view==="stats"){await loadStats();if(view==="stats"){const y=scrollY;$("#m").innerHTML=statsHtml();scrollTo(0,y)}}},10000);
+
+/* ---------- change my password ---------- */
+function pwDlg(){
+  const o=document.createElement("div");o.className="pwo";
+  o.innerHTML=`<form class="pwb"><h3>🔑 تغيير كلمة المرور</h3><input id="pw1" type="password" placeholder="كلمة المرور الجديدة (10 أحرف على الأقل)" autocomplete="new-password" minlength="10" required><input id="pw2" type="password" placeholder="أعد كتابتها" autocomplete="new-password" minlength="10" required><div id="pwe" class="pwe"></div><div class="pwa"><button class="btn main">حفظ</button><button type="button" class="btn lt" id="pwc">إلغاء</button></div></form>`;
+  document.body.appendChild(o);$("#pw1").focus();
+  const close=()=>o.remove();$("#pwc").onclick=close;o.onclick=e=>{if(e.target===o)close()};
+  o.querySelector("form").onsubmit=async e=>{e.preventDefault();const a=$("#pw1").value,b=$("#pw2").value,er=$("#pwe");er.textContent="";
+    if(a.length<10){er.textContent="كلمة المرور قصيرة (10 أحرف على الأقل)";return}
+    if(a!==b){er.textContent="كلمتا المرور غير متطابقتين";return}
+    const btn=o.querySelector(".main");btn.disabled=true;
+    try{const r=await fetch(URL_+"/auth/v1/user",{method:"PUT",headers:H(),body:JSON.stringify({password:a})});
+      if(r.status===401){close();sessionStorage.removeItem("ah_tok");tok=null;toast("انتهت الجلسة، سجّل الدخول ثم أعد المحاولة");login();return}
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){close();toast("✅ تم تغيير كلمة المرور");return}
+      er.textContent=/same|different/i.test(j.msg||j.message||"")?"اختر كلمة مرور مختلفة عن الحالية":/weak|short|least|characters/i.test(j.msg||j.message||"")?"كلمة المرور ضعيفة — استخدم أحرفاً وأرقاماً":"تعذر التغيير: "+(j.msg||j.message||r.status)
+    }catch(x){er.textContent="خطأ في الاتصال"}
+    btn.disabled=false}}
 /* ---------- orders ---------- */
 function stats(){
   const today=rows.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString()&&o.status!=="cancelled");
@@ -333,6 +352,7 @@ async function setSave(key,value){const r=await fetch(URL_+"/rest/v1/store_setti
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
   const T=e.target;let b;
+  if(T.closest("#pw")){pwDlg();return}
   if(b=T.closest("[data-sd]")){stDays=+b.dataset.sd;drawStats();return}
   if(b=T.closest("[data-ch]")){cur=b.dataset.ch;cmsgs=[];cmax=0;$("#cth").innerHTML=chatThread();bindChat();openChat(cur,true);return}
   if(b=T.closest("[data-v]")){view=b.dataset.v;draw();return}
