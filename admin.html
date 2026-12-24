@@ -25,6 +25,7 @@ header{background:#111827;color:#fff;position:sticky;top:0;z-index:20;box-shadow
 @keyframes pl{70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
 main{max-width:1100px;margin:auto;padding:16px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stats.s5{grid-template-columns:repeat(5,1fr)}
 .st{background:var(--card);border-radius:16px;padding:14px 16px;border:1px solid var(--line)}
 .st b{display:block;font-size:26px;line-height:1.1;margin-top:4px}.st span{color:var(--mut);font-size:13px}
 .st.hot{background:var(--red);color:#fff;border-color:var(--red)}.st.hot span{color:#ffe4e6}
@@ -67,6 +68,12 @@ td small{color:var(--mut);display:block}
 .chat{display:grid;grid-template-columns:300px 1fr;gap:12px;height:calc(100dvh - 150px);min-height:420px}@media(max-width:760px){.chat{grid-template-columns:1fr;height:auto}.chat .cth{min-height:60dvh}}
 .cls{background:var(--card);border-radius:14px;overflow-y:auto;border:1px solid var(--line)}.cl{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;cursor:pointer;position:relative}.cl.on{background:#fff7e0}.cl b{display:block}.cl span{font-size:12px;color:var(--mut)}.cl small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl em{font-style:normal;font-size:11px;color:#9ca3af}.cl.un b{color:var(--red)}.cl i{position:absolute;inset-inline-end:12px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .cth{background:var(--card);border-radius:14px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}.ct{display:flex;flex-direction:column;height:100%;min-height:0}.chd{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.chd a{font-size:13px;color:var(--blu)}.cm{flex:1;overflow-y:auto;padding:12px;background:#f3f4f6;display:flex;flex-direction:column;gap:8px;min-height:260px}.cm div{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}.cm .c{align-self:flex-start;background:#fff;border:1px solid var(--line)}.cm .s{align-self:flex-end;background:var(--y)}.cm small{display:block;font-size:10.5px;opacity:.55;margin-top:3px}.cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.cf textarea{flex:1;border:1px solid #d1d5db;border-radius:12px;padding:10px 12px;font:inherit;resize:none;max-height:100px}
+.st.onl{background:#052e16;color:#fff}.st.onl b{color:#4ade80}.st small.up{color:var(--grn)}.st small.dn{color:var(--red)}.st small{display:block;font-size:11px;margin-top:2px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:760px){.cols2{grid-template-columns:1fr}}
+.pad{padding:14px;margin-bottom:12px}.pad h4{margin:0 0 10px;font-size:15px}.mt{color:var(--mut);font-size:12.5px}.bar .mt{margin-inline-start:10px}
+.br{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}.br div{background:#eef0f3;border-radius:99px;height:10px;overflow:hidden}.br div i{display:block;height:100%;background:var(--y);border-radius:99px}.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br small{color:var(--mut);font-weight:400}
+.ol{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.ol span{color:var(--mut)}
+.col{display:flex;align-items:flex-end;gap:3px;height:130px;overflow-x:auto}.cb{flex:1;min-width:14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.cb i{width:100%;background:var(--y);border-radius:4px 4px 0 0;display:block}.cb em{font-style:normal;font-size:10px;color:var(--mut)}.cb small{font-size:9.5px;color:var(--mut)}.h24{height:90px}
 .empty{text-align:center;color:var(--mut);padding:60px 20px;grid-column:1/-1}.empty big{font-size:44px;display:block}
 .login{max-width:380px;margin:9vh auto;background:var(--card);padding:28px;border-radius:22px;display:grid;gap:12px;border:1px solid var(--line);box-shadow:0 10px 40px #0001}
 .login .logo{margin:0 auto 4px;width:56px;height:56px;font-size:26px;border-radius:16px}
@@ -76,7 +83,7 @@ td small{color:var(--mut);display:block}
 #er{color:var(--red);text-align:center;font-size:13px;min-height:16px}
 .acc.ok{border-inline-start:5px solid var(--grn)}.acc.wait{border-inline-start:5px solid var(--org)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;border-radius:12px;padding:12px 18px;z-index:50;font-weight:600}
-@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.hd h1 small{display:none}.srch{width:100%}.ib span{display:none}}
+@media(max-width:800px){.stats,.stats.s5{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.hd h1 small{display:none}.srch{width:100%}.ib span{display:none}}
 
 .nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:#1f2937;padding:0 12px}.nav::-webkit-scrollbar{display:none}
 .nav button{background:none;border:0;color:#9ca3af;padding:12px 14px;font-weight:700;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;font-size:14px}
@@ -110,6 +117,7 @@ const URL_="https://aulwgntjxvfajdppawss.supabase.co",ANON="eyJhbGciOiJIUzI1NiIs
 const SL={new:"جديد",confirmed:"مؤكد",preparing:"قيد التجهيز",out:"في الطريق",ready:"جاهز للاستلام",delivered:"تم التسليم",cancelled:"ملغي"};
 const NEXT=(o)=>({new:["confirmed","✅ تأكيد الطلب"],confirmed:["preparing","📦 بدء التجهيز"],preparing:o.method==="delivery"?["out","🛵 خرج للتوصيل"]:["ready","🏬 جاهز للاستلام"],out:["delivered","✔️ تم التسليم"],ready:["delivered","✔️ تم التسليم"]})[o.status];
 let tok=sessionStorage.getItem("ah_tok"),rows=[],accts=[],flt="new",q="",view="orders",sound=localStorage.getItem("ah_snd")!=="0",lastNew=null;
+let ST=null,stDays=14;
 let chats=[],cur=null,cmsgs=[],cmax=0,lastUnread=null;
 let CAT=null,OV={},SET={},pq="",pcat="all",pfl="all",pshow=30,rep=30,cq="";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -144,12 +152,13 @@ async function needCat(){
 function nav(){
   const nn=rows.filter(o=>o.status==="new").length,pend=accts.filter(a=>!a.approved).length;
   const cu=chats.filter(c=>c.last_from==="c"&&new Date(c.last_at)>new Date(c.staff_seen_at)).length;
-  const t=[["orders","📦 الطلبات",nn],["chats","💬 المحادثات",cu],["products","🛍️ المنتجات",0],["customers","👥 العملاء",0],["reports","📊 التقارير",0],["accts","🏪 الجملة",pend],["settings","⚙️ الإعدادات",0]];
+  const t=[["orders","📦 الطلبات",nn],["chats","💬 المحادثات",cu],["stats","📈 الزوار",0],["products","🛍️ المنتجات",0],["customers","👥 العملاء",0],["reports","📊 التقارير",0],["accts","🏪 الجملة",pend],["settings","⚙️ الإعدادات",0]];
   $("#nv").innerHTML=t.map(([k,l,n])=>`<button data-v="${k}" class="${view===k?"on":""}">${l}${n?`<i>${n}</i>`:""}</button>`).join("");
 }
 async function draw(){
   nav();
   if(view==="chats")return drawChats();
+  if(view==="stats")return drawStats();
   if(view==="orders")return drawOrders();
   if(view==="accts")return drawAccts();
   if(view==="customers")return drawCust();
@@ -185,6 +194,32 @@ async function openChat(tk,full){
   if(changed){const m=$("#cm"),near=m.scrollHeight-m.scrollTop-m.clientHeight<90;m.innerHTML=cmsgs.map(x=>`<div class="${x.sender}">${esc(x.body)}<small>${tm(x.created_at)}</small></div>`).join("");if(near||full===true)m.scrollTop=m.scrollHeight}
   $("#cls").innerHTML=chatList()}
 setInterval(async()=>{if(!tok||document.hidden)return;await loadChats();if(view==="chats"&&$("#cls")){$("#cls").innerHTML=chatList();if(cur)openChat(cur)}},6000);
+
+/* ---------- visitor analytics ---------- */
+const PN=p=>{p=p||"#/";if(p==="#/")return"🏠 الرئيسية";const m=p.match(/^#\/cat\/(.+)$/);if(m){const c=CAT&&CAT.cats.find(x=>x.id===m[1]);return"🗂️ "+(c?c.ar:m[1])}
+  return({"#/cart":"🛒 السلة","#/checkout":"📝 إتمام الطلب","#/done":"✅ تم الطلب","#/orders":"📦 طلباتي","#/account":"🏪 حساب الجملة","#/cats":"🗂️ الأقسام","#/search":"🔍 بحث","#/add":"➕"})[p]||p};
+const PNM=id=>{const p=CAT&&CAT.products.find(x=>String(x.id)===String(id));return p?(p.r||p.n):"منتج "+id};
+const DV={mobile:"📱 جوال",desktop:"💻 كمبيوتر",tablet:"📟 تابلت"};
+function bars(rows,k,v,fmt){const mx=Math.max(1,...rows.map(r=>r[v]));return rows.length?rows.map(r=>`<div class="br"><span>${fmt?fmt(r[k]):esc(r[k])}</span><div><i style="width:${Math.max(3,r[v]/mx*100)}%"></i></div><b>${n0(r[v])}</b></div>`).join(""):'<div class="mt">لا توجد بيانات بعد</div>'}
+async function loadStats(){try{const r=await fetch(URL_+"/rest/v1/rpc/store_stats",{method:"POST",headers:H(),body:JSON.stringify({p_days:stDays})});if(r.status===401){sessionStorage.removeItem("ah_tok");tok=null;login();return}if(r.ok)ST=await r.json()}catch(e){}}
+function statsHtml(){
+  if(!ST)return '<div class="empty"><big>📈</big>لا توجد بيانات بعد</div>';
+  const t=ST.today,y=ST.yesterday,r=ST.range,dl=(a,b)=>b?`<small class="${a>=b?"up":"dn"}">${a>=b?"▲":"▼"} ${n0(Math.abs(a-b))} عن أمس</small>`:"";
+  const f=(n,mx)=>mx?Math.round(n/mx*100):0;
+  const fun=[["👥 زوار",r.visitors],["🛒 أضافوا للسلة",r.adds],["📝 بدأوا الطلب",r.checkouts],["✅ أتموا الطلب",r.orders]];
+  const days=ST.days,dmx=Math.max(1,...days.map(d=>d.v));
+  const hrs=Array.from({length:24},(_,h)=>({h,n:(ST.hours.find(x=>x.h===h)||{n:0}).n})),hmx=Math.max(1,...hrs.map(x=>x.n));
+  const nr=ST.newret,nt=(nr.new+nr.ret)||1;
+  return `<div class="bar"><div class="seg">${[7,14,30,90].map(n=>`<button class="${n===stDays?"on":""}" data-sd="${n}">${n} يوم</button>`).join("")}</div><span class="mt">الأرقام مجهولة الهوية — بدون أي بيانات شخصية. أضف <code>?notrack</code> لرابط المتجر على جهازك لاستبعاد زياراتك.</span></div>
+  <div class="stats s5"><div class="st onl"><span>🟢 متصلون الآن</span><b>${ST.online}</b></div><div class="st"><span>زوار اليوم</span><b>${n0(t.visitors)}</b>${dl(t.visitors,y.visitors)}</div><div class="st"><span>مشاهدات الصفحات اليوم</span><b>${n0(t.views)}</b>${dl(t.views,y.views)}</div><div class="st"><span>أضيف للسلة اليوم</span><b>${n0(t.adds)}</b></div><div class="st"><span>طلبات اليوم من الموقع</span><b>${n0(t.orders)}</b>${dl(t.orders,y.orders)}</div></div>
+  <div class="cols2"><div class="card pad"><h4>🟢 المتصلون الآن (${ST.online})</h4>${ST.online_now.length?ST.online_now.map(o=>`<div class="ol"><span>${DV[o.device]||o.device||""}${o.ret?" · عائد":" · جديد"}</span><b>${esc(PN(o.path))}</b></div>`).join(""):'<div class="mt">لا أحد متصل حالياً</div>'}</div>
+  <div class="card pad"><h4>🔻 مسار الشراء (آخر ${stDays} يوم)</h4>${fun.map(([l,n],i)=>`<div class="br"><span>${l}</span><div><i style="width:${Math.max(3,f(n,fun[0][1]))}%"></i></div><b>${n0(n)}${i?` <small>${f(n,fun[i-1][1])}%</small>`:""}</b></div>`).join("")}<div class="mt">متوسط الصفحات للزيارة: ${ST.avgpages}</div></div></div>
+  <div class="card pad"><h4>📅 الزوار يومياً</h4><div class="col">${days.map(d=>`<div class="cb" title="${d.d}: ${d.v} زائر، ${d.p} مشاهدة، ${d.o} طلب"><em>${d.v}</em><i style="height:${Math.max(3,d.v/dmx*100)}%"></i><small>${d.d.slice(5)}</small></div>`).join("")||'<div class="mt">لا توجد بيانات بعد</div>'}</div></div>
+  <div class="card pad"><h4>🕐 ساعات الذروة (بتوقيت عدن)</h4><div class="col h24">${hrs.map(x=>`<div class="cb" title="${x.h}:00 — ${x.n}"><i style="height:${Math.max(2,x.n/hmx*100)}%"></i><small>${x.h}</small></div>`).join("")}</div></div>
+  <div class="cols2"><div class="card pad"><h4>🗂️ أكثر الصفحات زيارة</h4>${bars(ST.pages,"k","n",PN)}</div><div class="card pad"><h4>🛒 أكثر المنتجات إضافة للسلة</h4>${bars(ST.adds,"k","n",PNM)}</div></div>
+  <div class="cols2"><div class="card pad"><h4>🔍 أكثر كلمات البحث</h4>${bars(ST.searches,"k","n")}</div><div class="card pad"><h4>👤 الزوار</h4><div class="br"><span>جدد</span><div><i style="width:${Math.max(3,nr.new/nt*100)}%"></i></div><b>${n0(nr.new)}</b></div><div class="br"><span>عائدون</span><div><i style="width:${Math.max(3,nr.ret/nt*100)}%"></i></div><b>${n0(nr.ret)}</b></div><h4 style="margin-top:14px">الأجهزة</h4>${bars(ST.devices,"k","n",k=>DV[k]||k)}<h4 style="margin-top:14px">اللغة</h4>${bars(ST.langs,"k","n",k=>k==="ar"?"العربية":k==="en"?"English":k)}<h4 style="margin-top:14px">مصدر الزيارة</h4>${bars(ST.refs,"k","n")}</div></div>`}
+async function drawStats(){if(!CAT)await needCat();await loadStats();if(view==="stats")$("#m").innerHTML=statsHtml()}
+setInterval(async()=>{if(tok&&!document.hidden&&view==="stats"){await loadStats();if(view==="stats"){const y=scrollY;$("#m").innerHTML=statsHtml();scrollTo(0,y)}}},10000);
 /* ---------- orders ---------- */
 function stats(){
   const today=rows.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString()&&o.status!=="cancelled");
@@ -298,6 +333,7 @@ async function setSave(key,value){const r=await fetch(URL_+"/rest/v1/store_setti
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
   const T=e.target;let b;
+  if(b=T.closest("[data-sd]")){stDays=+b.dataset.sd;drawStats();return}
   if(b=T.closest("[data-ch]")){cur=b.dataset.ch;cmsgs=[];cmax=0;$("#cth").innerHTML=chatThread();bindChat();openChat(cur,true);return}
   if(b=T.closest("[data-v]")){view=b.dataset.v;draw();return}
   if(b=T.closest("[data-f]")){flt=b.dataset.f;draw();return}

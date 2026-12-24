@@ -322,7 +322,7 @@ function refreshCard(id){const p=PM.get(id),el=document.getElementById("p"+id);i
 function cartItems(){return Object.entries(cart).map(([k,q])=>{const [id,u]=k.split("|"),p=PM.get(+id);return p?{p,u,q,price:priceOf(p,u)}:null}).filter(Boolean)}
 const subtotal=()=>cartItems().reduce((s,i)=>s+i.price*i.q,0);
 const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
-function setQty(id,u,d){const k=id+"|"+u;const n=(cart[k]||0)+d;if(n<=0)delete cart[k];else cart[k]=n;save();if(location.hash.startsWith("#/cart"))view();else refreshCard(id);if(d>0&&n===1)toast(t("toast"))}
+function setQty(id,u,d){const k=id+"|"+u;const n=(cart[k]||0)+d;if(n<=0)delete cart[k];else cart[k]=n;save();if(location.hash.startsWith("#/cart"))view();else refreshCard(id);if(d>0&&n===1){toast(t("toast"));if(window.AHT)AHT.add(id)}}
 function renderBadge(){const n=count(),b=$("#cb");b.hidden=!n;b.textContent=n;const b2=$("#cb2");if(b2){b2.hidden=!n;b2.textContent=n}}
 let tt;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1100)}
 /* ============ views ============ */
@@ -535,5 +535,6 @@ window.addEventListener("hashchange",()=>D&&view());
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 </script>
 <script src="chat.js" defer></script>
+<script src="analytics.js" defer></script>
 </body>
 </html>
