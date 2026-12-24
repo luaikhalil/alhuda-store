@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 header{background:#111827;color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #0003}
 .hd{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:11px;background:var(--y);color:#111;display:grid;place-items:center;font-weight:900;font-size:18px}
+.logo{width:38px;height:38px;border-radius:11px;overflow:hidden;background:var(--y);color:#111;display:grid;place-items:center;font-weight:900;font-size:18px}
 .hd h1{margin:0;font-size:16px;line-height:1.2}.hd small{color:#9ca3af;font-size:12px;display:block;font-weight:400}
 .sp{flex:1}
 .ib{background:#ffffff14;border:0;border-radius:10px;height:38px;padding:0 14px;color:#fff;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:6px}
@@ -99,7 +99,7 @@ td small{color:var(--mut);display:block}
 @media(max-width:800px){.two{grid-template-columns:1fr}.zr{grid-template-columns:1fr 1fr 80px 36px}}
 @media print{body{background:#fff}header,.stats,.bar,.act,.cb{display:none!important}.grid{display:block}.card{border:1px solid #000;margin-bottom:12px;break-inside:avoid}body.pr .card:not(.pr1){display:none}}
 </style></head><body>
-<header><div class="hd"><div class="logo">ه</div><div><h1>لوحة الإدارة<small>الهدى أدفانس — المتجر الإلكتروني</small></h1></div><div class="sp"></div><span class="live" id="lv" hidden></span><button class="ib" id="snd" hidden title="تنبيه صوتي">🔔</button><button class="ib" id="rf" hidden>🔄 <span>تحديث</span></button><button class="ib" id="lo" hidden>🚪 <span>خروج</span></button></div></header>
+<header><div class="hd"><div class="logo"><img src="img/brand/icon-180.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><div><h1>لوحة الإدارة<small>الهدى أدفانس — المتجر الإلكتروني</small></h1></div><div class="sp"></div><span class="live" id="lv" hidden></span><button class="ib" id="snd" hidden title="تنبيه صوتي">🔔</button><button class="ib" id="rf" hidden>🔄 <span>تحديث</span></button><button class="ib" id="lo" hidden>🚪 <span>خروج</span></button></div></header>
 <nav class="nav" id="nv" hidden></nav>
 <main id="m"></main>
 <script>
@@ -118,7 +118,7 @@ function beep(){if(!sound)return;try{const c=new(window.AudioContext||window.web
 const HIDE=["#rf","#lo","#snd","#lv","#nv"];
 function login(){
   HIDE.forEach(s=>$(s).hidden=true);
-  $("#m").innerHTML=`<form class="login" id="lf"><div class="logo">ه</div><h2>دخول الموظفين</h2><p>الهدى أدفانس — إدارة المتجر الإلكتروني</p><input id="e" type="email" placeholder="البريد الإلكتروني" autocomplete="username" required><input id="p" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><button class="btn">دخول</button><div id="er"></div></form>`;
+  $("#m").innerHTML=`<form class="login" id="lf"><div class="logo"><img src="img/brand/icon-180.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><h2>دخول الموظفين</h2><p>الهدى أدفانس — إدارة المتجر الإلكتروني</p><input id="e" type="email" placeholder="البريد الإلكتروني" autocomplete="username" required><input id="p" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><button class="btn">دخول</button><div id="er"></div></form>`;
   $("#lf").onsubmit=async e=>{e.preventDefault();$("#er").textContent="";const r=await fetch(URL_+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:ANON,"Content-Type":"application/json"},body:JSON.stringify({email:$("#e").value.trim(),password:$("#p").value})});const j=await r.json();if(!r.ok||!j.access_token){$("#er").textContent="البريد أو كلمة المرور غير صحيحة";return}tok=j.access_token;sessionStorage.setItem("ah_tok",tok);go()}
 }
 async function get(p){const r=await fetch(URL_+"/rest/v1/"+p,{headers:H()});if(r.status===401){sessionStorage.removeItem("ah_tok");tok=null;login();throw 0}return r.ok?r.json():[]}

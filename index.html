@@ -7,7 +7,8 @@
 <title>الهدى أدفانس — تسوّق أونلاين | Alhuda Advance</title>
 <meta name="claude:search" content="Online grocery and supermarket store in Arabic and English, styled like Noon. Browse food and drink categories and search over 8,500 products, add items by piece or carton to a cart, and check out for delivery or pickup. Yellow and black mobile-first shop layout with a banner slider and product rows.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
+<link rel="icon" type="image/png" href="img/brand/icon-64.png">
+<link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <style>
 :root{--y:#ffc128;--yd:#e8a900;--ink:#1b1b1b;--bl:#2b4cff;--g:#f3f4f6;--line:#e5e7eb;--mut:#6b7280;--ok:#16a34a;--red:#e11d48;--r:12px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,9 +29,12 @@ a{color:inherit;text-decoration:none}
 .top .row{display:flex;align-items:center;gap:10px;padding:10px 0}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;white-space:nowrap}
 .logo i{background:var(--ink);color:var(--y);border-radius:8px;padding:2px 9px;font-style:normal;font-size:20px}
+.logo img{width:38px;height:38px;border-radius:10px;display:block}
+footer .flogo{height:38px;width:auto;display:block;margin:0 0 12px}
 .search{flex:1;display:flex;background:#fff;border-radius:10px;overflow:hidden;min-width:0}
 .search input{flex:1;border:0;padding:11px 12px;outline:0;min-width:0;background:transparent}
 .search button{padding:0 14px;background:var(--ink);color:var(--y);font-weight:700}
+@media(max-width:640px){.top .row{flex-wrap:wrap;row-gap:8px}.top .logo{flex:1}.search{order:9;flex:1 0 100%}.search input{padding:10px 12px}}
 .ib{position:relative;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:21px}
 .dskonly{display:none!important}@media(min-width:800px){.dskonly{display:flex!important}}
 .ib:hover{background:rgba(0,0,0,.07)}
@@ -193,7 +197,7 @@ footer .g{display:grid;gap:18px}
 <body>
 <header class="top">
   <div class="wrap row">
-    <a href="#/" class="logo"><i>ه</i><span id="brand">الهدى أدفانس</span></a>
+    <a href="#/" class="logo"><img src="img/brand/icon-64.png" srcset="img/brand/icon-180.png 2x" alt="" width="38" height="38"><span id="brand">الهدى أدفانس</span></a>
     <form class="search" id="sf" autocomplete="off"><input id="q" type="search" enterkeyhint="search"><button type="submit" id="sbtn">بحث</button></form>
     <button class="ib" id="lang" title="Language" aria-label="Language">EN</button>
     <a class="ib hl" href="#/account" aria-label="Account">🏪<em class="lb" id="lba">حساب الجملة</em></a>
@@ -204,7 +208,7 @@ footer .g{display:grid;gap:18px}
 <div class="sub"><div class="wrap" id="subbar"></div></div>
 <nav class="nav"><div class="wrap" id="nav"></div></nav>
 <main class="wrap" id="app"></main>
-<footer><div class="wrap g">
+<footer><div class="wrap g"><img src="img/brand/logo-dark.png" alt="Al-Huda Advance" class="flogo">
   <div><h5 id="f1"></h5><div id="f2"></div></div>
   <div><h5 id="f3"></h5><div id="f4"></div></div>
   <div><h5 id="f5"></h5><div id="f6"></div><div id="f7" style="margin-top:10px;font-size:11.5px;opacity:.7"></div></div>
