@@ -534,5 +534,6 @@ window.addEventListener("hashchange",()=>D&&view());
 (async()=>{shell();try{await load()}catch(e){$("#app").innerHTML='<div class="empty"><b>⚠️</b><p>Could not load the catalog.</p></div>';return}shell();view();
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 </script>
+<script src="chat.js" defer></script>
 </body>
 </html>
