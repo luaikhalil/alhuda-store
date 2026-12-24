@@ -166,7 +166,7 @@ function drawOrders(){
   const body=list.length?list.slice(0,100).map(o=>{const nx=NEXT(o),ws=o.customer_type==="wholesale";
     return `<div class="card" id="o${o.id}"><div class="top"><div><div class="no">${esc(o.order_no)}</div><div class="tm">${tm(o.created_at)}</div></div><span class="sp" style="flex:1"></span>${ws?'<span class="tag ws">🏪 جملة</span>':""}<span class="chip s-${o.status}">${SL[o.status]||o.status}</span></div>
     <div class="bd"><div class="cu"><div class="av">${esc((o.customer_name||"?").trim()[0]||"?")}</div><div style="flex:1"><b>${esc(o.customer_name)}</b><span dir="ltr" style="display:block;text-align:start">${esc(o.phone)}</span></div><div class="cb"><a href="tel:${esc(o.phone)}">📞</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${esc((o.phone||"").replace(/^\+/,""))}?text=${encodeURIComponent("مرحباً "+(o.customer_name||"")+"، بخصوص طلبك "+o.order_no+" من الهدى أدفانس")}">💬</a></div></div>
-    <div class="info"><span>${o.method==="delivery"?"🛵 توصيل — "+esc(o.zone||"")+" — "+esc(o.address||""):"🏬 استلام من المحل"}</span><span>${o.payment==="cod"?"💵 الدفع عند الاستلام":"🏦 حوالة / محفظة"}</span>${o.notes?`<span>📝 ${esc(o.notes)}</span>`:""}</div>
+    <div class="info"><span>${o.method==="delivery"?"🛵 توصيل — "+esc((o.zone||"").replace(/^km:/,"")+((o.zone||"").startsWith("km:")?" كم":""))+" — "+linkAddr(o.address||""):"🏬 استلام من المحل"}</span><span>${o.payment==="cod"?"💵 الدفع عند الاستلام":"🏦 حوالة / محفظة"}</span>${o.notes?`<span>📝 ${esc(o.notes)}</span>`:""}</div>
     <table>${(o.items||[]).map(i=>`<tr><td class="q">${Number(i.qty)}×</td><td>${esc(i.name)}<small>${esc(i.unit)} · ${n0(i.price)}</small></td><td class="p">${n0(i.price*i.qty)}</td></tr>`).join("")}</table>
     <div class="tot"><div>الإجمالي<small>المنتجات ${n0(o.subtotal)} + توصيل ${n0(o.delivery_fee)}</small></div><div>${n0(o.total)} ر.ي</div></div></div>
     <div class="act">${nx?`<button class="btn main ${o.status==="new"?"n":""}" data-st="${nx[0]}" data-id="${o.id}">${nx[1]}</button>`:""}
@@ -243,14 +243,22 @@ function drawRep(){
   <div class="two"><div class="panel"><h3>🏆 أكثر المنتجات مبيعاً</h3>${top.length?top.map((p,i)=>`<div class="rk"><b>${i+1}</b><span>${esc(p.n)}<small style="display:block;color:var(--mut)">${n0(p.q)} وحدة</small></span><b style="color:var(--ink)">${n0(p.v)}</b></div>`).join(""):'<div class="m" style="color:var(--mut)">لا بيانات بعد</div>'}</div>
   <div class="panel"><h3>طريقة الدفع</h3>${split(pm)}<h3 style="margin-top:16px">التسليم</h3>${split(mt)}<h3 style="margin-top:16px">نوع العميل</h3>${split(ct)}</div></div>`;
 }
+const linkAddr=t=>esc(t).replace(/(https:\/\/maps\.google\.com\/\?q=[-0-9.,]+)/g,'<a href="$1" target="_blank" rel="noopener">فتح الموقع على الخريطة</a>').replace(/\n/g,' ');
 /* ---------- settings ---------- */
 function drawSet(){
-  const open=SET.open!==false,z=Array.isArray(SET.zones)?SET.zones:[],bn=SET.banner||{ar:"",en:""};
+  const open=SET.open!==false,z=Array.isArray(SET.zones)?SET.zones:[],bn=SET.banner||{ar:"",en:""},gg=SET.deliveryGeo||{};
   $("#m").innerHTML=`<div class="panel"><div class="sw ${open?"":"off"}"><span>${open?"🟢 المتجر مفتوح ويستقبل الطلبات":"🔴 المتجر مغلق — لا يمكن إرسال طلبات"}</span><button class="btn ${open?"dg":"gr"}" data-tgl="1">${open?"إغلاق المتجر":"فتح المتجر"}</button></div></div>
   <div class="panel"><h3>📢 إعلان أعلى المتجر</h3><div class="fr"><label>بالعربية</label><input id="bar" value="${esc(bn.ar)}" placeholder="مثال: توصيل مجاني للطلبات فوق 20,000 ر.ي"></div><div class="fr"><label>English</label><input id="ben" value="${esc(bn.en)}" placeholder="e.g. Free delivery over 20,000 YER"></div><button class="btn gr" data-save="banner">💾 حفظ الإعلان</button></div>
   <div class="panel"><h3>🛵 التوصيل</h3><div class="fr"><label>الحد الأدنى لطلب التوصيل (ر.ي)</label><input id="mo" type="number" min="0" value="${Number(SET.minOrder||0)}"></div>
-  <label style="font-weight:700;font-size:13px">مناطق التوصيل والرسوم</label><div id="zs" style="margin-top:8px">${z.map((x,i)=>zrow(x,i)).join("")}</div><div class="pa"><button class="btn lt sm" data-addz="1">➕ إضافة منطقة</button><button class="btn gr" data-save="delivery">💾 حفظ التوصيل</button></div></div>`;
+  <label style="font-weight:700;font-size:13px">مناطق التوصيل والرسوم</label><div id="zs" style="margin-top:8px">${z.map((x,i)=>zrow(x,i)).join("")}</div><div class="pa"><button class="btn lt sm" data-addz="1">➕ إضافة منطقة</button><button class="btn gr" data-save="delivery">💾 حفظ التوصيل</button></div></div>
+  <div class="panel"><h3>📍 موقع المتجر والتوصيل حسب المسافة</h3><p style="font-size:13px;color:#666;margin:0 0 8px">يحسب المتجر رسوم التوصيل تلقائياً من بعد موقع العميل عن المتجر. إذا لم تُحدد موقع المتجر يبقى الاختيار اليدوي للمنطقة.</p>
+  <div class="fr"><label>رابط موقع المتجر من خرائط جوجل</label><input id="gl" dir="ltr" placeholder="الصق الرابط الطويل هنا (يحتوي إحداثيات)" value=""></div>
+  <div class="fr"><label>خط العرض</label><input id="glat" dir="ltr" value="${gg.lat??""}"></div><div class="fr"><label>خط الطول</label><input id="glng" dir="ltr" value="${gg.lng??""}"></div>
+  <button class="btn lt sm" data-gps="1">🎯 استخدم موقعي الحالي (من داخل المتجر)</button>
+  <label style="font-weight:700;font-size:13px;display:block;margin-top:12px">مسافات التوصيل والرسوم</label><div id="ts" style="margin-top:8px">${(gg.tiers||[{km:2,fee:200},{km:5,fee:500},{km:10,fee:1000}]).map(trow).join("")}</div>
+  <div class="pa"><button class="btn lt sm" data-addt="1">➕ إضافة مسافة</button><button class="btn gr" data-save="geo">💾 حفظ الموقع والمسافات</button></div></div>`;
 }
+const trow=x=>`<div class="zr" data-t="1"><input type="number" min="0" step="0.5" placeholder="حتى (كم)" value="${x.km??""}" data-k="km"><input type="number" min="0" placeholder="الرسوم" value="${x.fee??""}" data-k="fee"><button class="btn dg sm" data-delt="1">✕</button></div>`;
 const zrow=(x,i)=>`<div class="zr" data-z="${i}"><input placeholder="الاسم بالعربية" value="${esc(x.ar)}" data-k="ar"><input placeholder="English name" value="${esc(x.en)}" data-k="en"><input type="number" min="0" placeholder="الرسوم" value="${x.fee??""}" data-k="fee"><button class="btn dg sm" data-delz="1">✕</button></div>`;
 async function setSave(key,value){const r=await fetch(URL_+"/rest/v1/store_settings?on_conflict=key",{method:"POST",headers:{...H(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key,value,updated_at:new Date().toISOString()})});if(r.ok){SET[key]=value;return true}toast("تعذر الحفظ — تأكد من صلاحية الموظف");return false}
 /* ---------- events ---------- */
@@ -271,9 +279,17 @@ document.addEventListener("click",async e=>{
   if(b=T.closest("[data-rs]")){const pid=+b.dataset.rs;if(!confirm("إعادة المنتج كما في الكتالوج الأصلي (السعر/الحالة/الصورة)؟"))return;const r=await fetch(URL_+"/rest/v1/store_overrides?product_id=eq."+pid,{method:"DELETE",headers:{...H(),Prefer:"return=minimal"}});if(r.ok){delete OV[pid];draw();toast("تمت الإعادة للأصل")}else toast("تعذر الحفظ");return}
   if(T.closest("[data-more]")){pshow+=30;draw();return}
   if(T.closest("[data-tgl]")){const o=SET.open!==false;if(!o||confirm("إغلاق المتجر؟ لن يتمكن العملاء من إرسال طلبات."))if(await setSave("open",!o)){toast(!o?"🟢 تم فتح المتجر":"🔴 تم إغلاق المتجر");draw()}return}
+  if(T.closest("[data-addt]")){$("#ts").insertAdjacentHTML("beforeend",trow({km:"",fee:""}));return}
+  if(T.closest("[data-delt]")){T.closest("[data-t]").remove();return}
+  if(T.closest("[data-gps]")){if(!navigator.geolocation){toast("المتصفح لا يدعم تحديد الموقع");return}navigator.geolocation.getCurrentPosition(p=>{$("#glat").value=p.coords.latitude.toFixed(6);$("#glng").value=p.coords.longitude.toFixed(6);toast("✔️ تم أخذ موقعك الحالي. اضغط حفظ")},()=>toast("تعذر تحديد الموقع، فعّل صلاحية الموقع"),{enableHighAccuracy:true,timeout:15000});return}
   if(T.closest("[data-addz]")){const zs=$("#zs");zs.insertAdjacentHTML("beforeend",zrow({ar:"",en:"",fee:""},zs.children.length));return}
   if(T.closest("[data-delz]")){T.closest(".zr").remove();return}
   if(b=T.closest("[data-save]")){
+    if(b.dataset.save==="geo"){const lat=Number($("#glat").value),lng=Number($("#glng").value);
+      const tiers=[...document.querySelectorAll("[data-t]")].map(r=>({km:Number(r.querySelector("[data-k=km]").value),fee:Number(r.querySelector("[data-k=fee]").value)||0})).filter(x=>x.km>0).sort((p,q)=>p.km-q.km);
+      if(!(lat>-90&&lat<90&&lng>-180&&lng<180&&lat&&lng)){toast("أدخل موقع المتجر (خط العرض والطول)");return}
+      if(!tiers.length){toast("أضف مسافة واحدة على الأقل");return}
+      if(await setSave("deliveryGeo",{lat,lng,tiers}))toast("✔️ تم حفظ موقع المتجر. التوصيل أصبح تلقائياً حسب المسافة");return}
     if(b.dataset.save==="banner"){if(await setSave("banner",{ar:$("#bar").value.trim(),en:$("#ben").value.trim()}))toast("✔️ تم حفظ الإعلان")}
     else{const z=[...document.querySelectorAll(".zr")].map((r,i)=>{const g=k=>r.querySelector(`[data-k=${k}]`).value.trim();return{id:"z"+(i+1),ar:g("ar"),en:g("en")||g("ar"),fee:Number(g("fee"))||0}}).filter(x=>x.ar);
       if(!z.length){toast("أضف منطقة واحدة على الأقل");return}
@@ -287,6 +303,7 @@ document.addEventListener("change",async e=>{
   if(T.dataset&&T.dataset.ph&&T.files[0])photoUp(+T.dataset.ph,T.files[0]);
 });
 document.addEventListener("input",e=>{const T=e.target;
+  if(T.id==="gl"){const m=T.value.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||T.value.match(/[?&](?:q|ll|query)=(-?\d+\.\d+),(-?\d+\.\d+)/)||T.value.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(m){$("#glat").value=m[1];$("#glng").value=m[2];toast("✔️ تم أخذ الإحداثيات من الرابط")}else if(T.value.length>10)toast("لم أجد إحداثيات في الرابط. استخدم الرابط الطويل")}
   if(T.id==="q"){q=T.value;draw()}if(T.id==="pq"){pq=T.value;pshow=30;draw()}if(T.id==="cq"){cq=T.value;draw()}
   if(T.dataset&&T.dataset.un){T.classList.toggle("ch",Number(T.value)!==Number(T.dataset.orig))}});
 $("#rf").onclick=async()=>{await go();toast("تم التحديث")};$("#lo").onclick=()=>{sessionStorage.removeItem("ah_tok");tok=null;login()};

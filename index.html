@@ -290,6 +290,7 @@ async function load(){
     const [ov,st]=await Promise.all([sb("store_overrides?select=*&limit=5000"),sb("store_settings?select=*")]);
     const S={};st.forEach(x=>S[x.key]=x.value);
     if(Array.isArray(S.zones)&&S.zones.length)CONFIG.zones=S.zones;if(Number(S.minOrder)>=0&&S.minOrder!=null)CONFIG.minOrder=Number(S.minOrder);
+    CONFIG.geo=(S.deliveryGeo&&Number(S.deliveryGeo.lat)&&Number(S.deliveryGeo.lng)&&Array.isArray(S.deliveryGeo.tiers)&&S.deliveryGeo.tiers.length)?S.deliveryGeo:null;
     window.STORE={open:S.open!==false,banner:S.banner||{ar:"",en:""}};
     const OV=new Map(ov.map(x=>[x.product_id,x]));
     D.products=D.products.filter(p=>{const o=OV.get(p.id);if(!o)return true;if(o.hidden)return false;if(o.out===true)p.o=1;else if(o.out===false)p.o=0;
@@ -399,6 +400,31 @@ function cartPage(){
   <div class="cols"><div class="box">${it.map(i=>`<div class="ci"><div class="t" style="background:${TINT[i.p.c]}">${CATS[i.p.c].icon}</div><div><div class="n">${esc(i.p.n)}</div><div class="u">${esc(uname(i.u))} · ${fmt(i.price)} ${cur()}</div><div class="pt">${fmt(i.price*i.q)} ${cur()}</div></div><div><div class="qty"><button data-act="dec" data-id="${i.p.id}" data-u="${esc(i.u)}">−</button><span>${i.q}</span><button data-act="inc" data-id="${i.p.id}" data-u="${esc(i.u)}">+</button></div><button class="rm" data-act="del" data-id="${i.p.id}" data-u="${esc(i.u)}">${t("rm")}</button></div></div>`).join("")}</div>
   <div><div class="box"><h4>${t("total")}</h4><div class="line"><span>${t("sub")}</span><b>${fmt(st)} ${cur()}</b></div><div class="line t"><span>${t("total")}</span><span>${fmt(st)} ${cur()}</span></div><p style="font-size:12px;color:var(--mut);margin:6px 0 12px">${t("fee")}: ${L==="ar"?"تُحسب حسب المنطقة في الخطوة التالية":"calculated by zone at checkout"}</p><a class="btn dk" href="#/checkout">${t("checkout")}</a></div></div></div>`;
 }
+
+/* ===== delivery by pin location ===== */
+Object.assign(T.ar,{pinBtn:"حدد موقعك على الخريطة",gpsBtn:"استخدم موقعي الحالي",needPin:"حدد موقع التوصيل على الخريطة",outRange:"موقعك خارج نطاق التوصيل. تواصل معنا على واتساب",confirmLoc:"تأكيد الموقع",cancel:"إلغاء",away:"يبعد",km:"كم",mapHint:"حرّك الخريطة ليكون الدبوس على بيتك",locOk:"تم تحديد الموقع",locFail:"تعذر تحديد موقعك، تأكد من تفعيل الموقع أو استخدم الخريطة",delFee:"رسوم التوصيل"});
+Object.assign(T.en,{pinBtn:"Pin your location on the map",gpsBtn:"Use my current location",needPin:"Pin your delivery location on the map",outRange:"Your location is outside our delivery area. Contact us on WhatsApp",confirmLoc:"Confirm location",cancel:"Cancel",away:"Distance",km:"km",mapHint:"Move the map so the pin is on your home",locOk:"Location set",locFail:"Could not get your location. Allow location access or use the map",delFee:"Delivery fee"});
+function hav(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function calcLoc(lat,lng){const g=CONFIG.geo,d=hav(g.lat,g.lng,lat,lng),T2=[...g.tiers].sort((a,b)=>a.km-b.km),tr=T2.find(x=>d<=x.km);return{lat,lng,d,ok:!!tr,fee:tr?tr.fee:0}}
+function locLine(l){return l.ok?`<span style="color:#15803d;font-weight:700">✔ ${t("locOk")}</span> · ${t("away")} ${l.d.toFixed(1)} ${t("km")} · ${t("delFee")}: <b>${fmt(l.fee)} ${cur()}</b>`:`<span style="color:#b91c1c;font-weight:700">${t("away")} ${l.d.toFixed(1)} ${t("km")} — ${t("outRange")}</span>`}
+function showLoc(){const e=$("#locst");if(e)e.innerHTML=CK.loc?locLine(CK.loc):""}
+function setLoc(lat,lng){CK.loc=calcLoc(lat,lng);showLoc();sum()}
+function useGps(cb){if(!navigator.geolocation){alert(t("locFail"));return}
+  navigator.geolocation.getCurrentPosition(p=>{cb?cb(p.coords.latitude,p.coords.longitude):setLoc(p.coords.latitude,p.coords.longitude)},()=>alert(t("locFail")),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+let LF=null;function loadLeaflet(){return LF||(LF=new Promise((ok,no)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="lib/leaflet.css";document.head.appendChild(c);const s=document.createElement("script");s.src="lib/leaflet.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
+async function openMap(){
+  const g=CONFIG.geo,m=document.createElement("div");m.id="mapm";m.style.cssText="position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column";
+  m.innerHTML=`<div style="padding:10px 14px;font-weight:700;background:var(--ink,#1f2937);color:#fff">${t("mapHint")}</div><div style="position:relative;flex:1"><div id="mapc" style="position:absolute;inset:0"></div><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:38px;line-height:1;z-index:1000;pointer-events:none">📍</div><button type="button" id="mgps" style="position:absolute;right:12px;top:12px;z-index:1000;background:#fff;border:1px solid #ccc;border-radius:10px;padding:10px 12px;font-weight:700">🎯</button></div><div style="padding:12px 14px;display:grid;gap:8px;border-top:1px solid #ddd"><div id="mst" style="min-height:22px;font-size:14px"></div><div style="display:flex;gap:8px"><button type="button" class="btn dk" id="mok" style="flex:2">${t("confirmLoc")}</button><button type="button" class="btn" id="mno" style="flex:1;background:#eee">${t("cancel")}</button></div></div>`;
+  document.body.appendChild(m);
+  $("#mno").onclick=()=>m.remove();
+  try{await loadLeaflet()}catch(e){m.remove();alert(t("locFail"));return}
+  const c0=CK.loc?[CK.loc.lat,CK.loc.lng]:[g.lat,g.lng],map=window.L.map("mapc",{zoomControl:true}).setView(c0,CK.loc?17:14);
+  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+  let cur=null;const upd=()=>{const c=map.getCenter();cur=calcLoc(c.lat,c.lng);$("#mst").innerHTML=locLine(cur);$("#mok").disabled=!cur.ok};
+  map.on("moveend",upd);upd();
+  $("#mgps").onclick=()=>useGps((la,ln)=>map.setView([la,ln],17));
+  $("#mok").onclick=()=>{if(cur&&cur.ok){CK.loc=cur;showLoc();sum();m.remove()}};
+}
 let CK={method:"delivery",zone:"near",pay:"cod"};
 function checkout(){
   if(!count()){location.hash="#/cart";return}
@@ -410,14 +436,15 @@ function checkout(){
    <div class="box f"><h4>${t("name")} / ${t("phone")}</h4>
     <label>${t("name")}<input id="cn" value="${esc(prof.name||"")}" autocomplete="name"></label>
     <label>${t("phone")}<input id="cp" type="tel" inputmode="tel" value="${esc(prof.phone||"")}" autocomplete="tel"></label>
-    <div id="dz" class="f"><label>${t("zone")}<select id="cz">${CONFIG.zones.map(z=>`<option value="${z.id}" ${z.id===CK.zone?"selected":""}>${z[L]} — ${fmt(z.fee)} ${cur()}</option>`).join("")}</select></label>
+    <div id="dz" class="f">${CONFIG.geo?`<div class="f" id="locbox"><button type="button" class="btn dk" id="pinbtn">📍 ${t("pinBtn")}</button><button type="button" class="btn" id="gpsbtn" style="background:#fff;border:1px solid var(--line,#ddd)">🎯 ${t("gpsBtn")}</button><div id="locst" style="font-size:14px"></div></div>`:`<label>${t("zone")}<select id="cz">${CONFIG.zones.map(z=>`<option value="${z.id}" ${z.id===CK.zone?"selected":""}>${z[L]} — ${fmt(z.fee)} ${cur()}</option>`).join("")}</select></label>`}
     <label>${t("addr")}<textarea id="ca" rows="2">${esc(prof.addr||"")}</textarea></label></div>
     <label>${t("notes")}<textarea id="cm" rows="2"></textarea></label></div>
    <div class="box f"><h4>${t("payment")}</h4>
     <label class="opt ${CK.pay==="cod"?"on":""}"><input type="radio" name="p" value="cod" ${CK.pay==="cod"?"checked":""}><span>💵 <b>${t("cod")}</b><small>${t("codS")}</small></span></label>
     <label class="opt ${CK.pay==="transfer"?"on":""}"><input type="radio" name="p" value="transfer" ${CK.pay==="transfer"?"checked":""}><span>🏦 <b>${t("tr")}</b><small>${t("trS")}</small></span></label></div>
   </div><div><div class="box" id="sum"></div></div></div>`;
-  document.querySelectorAll('input[name=m],input[name=p],#cz').forEach(e=>e.onchange=()=>{CK.method=document.querySelector('input[name=m]:checked').value;CK.pay=document.querySelector('input[name=p]:checked').value;CK.zone=$("#cz").value;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));sum()});
+  document.querySelectorAll('input[name=m],input[name=p],#cz').forEach(e=>e.onchange=()=>{CK.method=document.querySelector('input[name=m]:checked').value;CK.pay=document.querySelector('input[name=p]:checked').value;if($("#cz"))CK.zone=$("#cz").value;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));sum()});
+  if(CONFIG.geo){$('#pinbtn').onclick=()=>openMap();$('#gpsbtn').onclick=()=>useGps();showLoc()}
   sum();
 }
 
@@ -436,11 +463,11 @@ function accountPage(){
   $("#wl").onsubmit=async e=>{e.preventDefault();const p=$("#lp").value.trim(),pw=$("#lw").value;try{const a=await rpc("store_login",{p_phone:p,p_pass:pw});if(!a.length){$("#le").textContent=w("bad");return}ACCT={phone:p.replace(/[^0-9+]/g,""),pass:pw,shop:a[0].shop_name,approved:!!a[0].approved};store.setItem("ah_acct",JSON.stringify(ACCT));cart={};save();location.hash="#/account";location.reload()}catch(x){$("#le").textContent=w("bad")}};
   $("#wg").onsubmit=async e=>{e.preventDefault();const p=$("#rp").value.trim(),pw=$("#rw").value;try{const r=await rpc("store_register",{p_phone:p,p_pass:pw,p_shop:$("#rs").value.trim(),p_owner:$("#ro").value.trim(),p_address:$("#ra").value.trim()});if(r==="ok"){ACCT={phone:p.replace(/[^0-9+]/g,""),pass:pw,shop:$("#rs").value.trim(),approved:false};store.setItem("ah_acct",JSON.stringify(ACCT));accountPage()}else $("#re").textContent=w(r==="exists"?"exists":"invalid")}catch(x){$("#re").textContent=w("invalid")}};
 }
-function totals(){const st=subtotal(),fee=CK.method==="delivery"?zoneFee(CK.zone):0;return{st,fee,total:st+fee}}
+function totals(){const st=subtotal(),fee=CK.method!=="delivery"?0:(CONFIG.geo?(CK.loc&&CK.loc.ok?CK.loc.fee:0):zoneFee(CK.zone));return{st,fee,total:st+fee}}
 function sum(){
   $("#dz").style.display=CK.method==="delivery"?"grid":"none";
-  const x=totals(),low=!WS()&&CK.method==="delivery"&&x.st<CONFIG.minOrder;
-  $("#sum").innerHTML=`<h4>${t("total")}</h4><div class="line"><span>${t("sub")} (${count()})</span><span>${fmt(x.st)} ${cur()}</span></div><div class="line"><span>${t("fee")}</span><span>${fmt(x.fee)} ${cur()}</span></div><div class="line t"><span>${t("total")}</span><span>${fmt(x.total)} ${cur()}</span></div><div class="err" id="er">${low?`${t("min")}: ${fmt(CONFIG.minOrder)} ${cur()}`:""}</div><button class="btn dk" id="place" ${low?"disabled":""}>${t("place")}</button>`;
+  const x=totals(),low=!WS()&&CK.method==="delivery"&&x.st<CONFIG.minOrder,noloc=CONFIG.geo&&CK.method==="delivery"&&!(CK.loc&&CK.loc.ok);
+  $("#sum").innerHTML=`<h4>${t("total")}</h4><div class="line"><span>${t("sub")} (${count()})</span><span>${fmt(x.st)} ${cur()}</span></div><div class="line"><span>${t("fee")}</span><span>${fmt(x.fee)} ${cur()}</span></div><div class="line t"><span>${t("total")}</span><span>${fmt(x.total)} ${cur()}</span></div><div class="err" id="er">${low?`${t("min")}: ${fmt(CONFIG.minOrder)} ${cur()}`:(noloc?t(CK.loc&&!CK.loc.ok?"outRange":"needPin"):"")}</div><button class="btn dk" id="place" ${low||noloc?"disabled":""}>${t("place")}</button>`;
   $("#place").onclick=place;
 }
 function newNo(){const d=new Date();return "AH"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.floor(1000+Math.random()*9000)}
@@ -450,8 +477,9 @@ async function place(){
   if(name.length<2){err.textContent=t("needName");return}
   if(!/^\+?\d{7,15}$/.test(phone)){err.textContent=t("needPhone");return}
   if(CK.method==="delivery"&&addr.length<3){err.textContent=t("needAddr");return}
+  if(CONFIG.geo&&CK.method==="delivery"&&!(CK.loc&&CK.loc.ok)){err.textContent=t("needPin");return}
   const x=totals(),no=newNo();
-  const o={no,created:new Date().toISOString(),name,phone,method:CK.method,zone:CK.method==="delivery"?CK.zone:null,address:CK.method==="delivery"?addr:"",notes:$("#cm").value.trim(),payment:CK.pay,subtotal:x.st,fee:x.fee,total:x.total,status:"new",
+  const o={no,created:new Date().toISOString(),name,phone,method:CK.method,zone:CK.method==="delivery"?(CONFIG.geo&&CK.loc?"km:"+CK.loc.d.toFixed(1):CK.zone):null,address:CK.method==="delivery"?(addr+(CONFIG.geo&&CK.loc?"\n📍 https://maps.google.com/?q="+CK.loc.lat.toFixed(6)+","+CK.loc.lng.toFixed(6):"")):"",notes:$("#cm").value.trim(),payment:CK.pay,subtotal:x.st,fee:x.fee,total:x.total,status:"new",
     items:cartItems().map(i=>({id:i.p.id,name:i.p.n0||i.p.n,unit:i.u,qty:i.q,price:i.price}))};
   store.setItem("ah_prof",JSON.stringify({name,phone,addr}));
   $("#place").disabled=true;$("#place").textContent="…";
