@@ -226,6 +226,7 @@ const CONFIG={
   supabaseAnon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bHdnbnRqeHZmYWpkcHBhd3NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NjAwNjEsImV4cCI6MjExMzEzNjA2MX0.kcMnL-cWfZkpbO8hfZ7tBHdOmdZJxrU0WF4VpIJkflI",
   imageBase:"img/",                // optional: folder/URL of product photos named <id>.jpg
   currency:{ar:"ر.ي",en:"YER"},
+  wallets:{jaib:"",jawali:"",onecash:"",floosak:"",transfer:""},   // wallet / bank account numbers shown to customers (set here or in store settings)
   minOrder:3000,               // minimum delivery order
   zones:[{id:"near",ar:"قريب",en:"Near",fee:200},{id:"mid",ar:"متوسط",en:"Medium",fee:500},{id:"far",ar:"بعيد",en:"Far",fee:1000}],
   hours:{ar:"يومياً 8 ص – 12 م",en:"Daily 8 AM – 12 AM"}
@@ -294,7 +295,7 @@ async function load(){
   try{const sb=(p)=>fetch(CONFIG.supabaseUrl+"/rest/v1/"+p,{headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon}}).then(x=>x.ok?x.json():[]);
     const [ov,st]=await Promise.all([sb("store_overrides?select=*&limit=5000"),sb("store_settings?select=*")]);
     const S={};st.forEach(x=>S[x.key]=x.value);
-    if(Array.isArray(S.zones)&&S.zones.length)CONFIG.zones=S.zones;if(Number(S.minOrder)>=0&&S.minOrder!=null)CONFIG.minOrder=Number(S.minOrder);
+    if(Array.isArray(S.zones)&&S.zones.length)CONFIG.zones=S.zones;if(Number(S.minOrder)>=0&&S.minOrder!=null)CONFIG.minOrder=Number(S.minOrder);if(S.wallets&&typeof S.wallets==="object")Object.assign(CONFIG.wallets,S.wallets);
     CONFIG.geo=(S.deliveryGeo&&Number(S.deliveryGeo.lat)&&Number(S.deliveryGeo.lng)&&Array.isArray(S.deliveryGeo.tiers)&&S.deliveryGeo.tiers.length)?S.deliveryGeo:null;
     window.STORE={open:S.open!==false,banner:S.banner||{ar:"",en:""}};
     const OV=new Map(ov.map(x=>[x.product_id,x]));
@@ -433,6 +434,11 @@ async function openMap(){
   $("#mok").onclick=()=>{if(cur&&cur.ok){CK.loc=cur;showLoc();sum();m.remove()}};
 }
 let CK={method:"delivery",zone:"near",pay:"cod"};
+const PAYS=[["jaib","💳","Jaib","جيب"],["jawali","📱","Jawwal (Yemen Mobile)","جوّال (يمن موبايل)"],["onecash","📱","ONE Cash","ون كاش"],["floosak","📱","Floosak","فلوسك"],["transfer","🏦","Bank transfer","حوالة بنكية"]];
+function payName(p,m){const ar=L==="ar";if(p==="cod")return m==="pickup"?(ar?"الدفع نقداً عند الاستلام من المحل":"Cash at pickup"):(ar?"الدفع عند التوصيل":"Cash on delivery");const x=PAYS.find(a=>a[0]===p);return x?(ar?x[3]:x[2]):(ar?"حوالة / محفظة":"Transfer / wallet")}
+function payNote(p){const ar=L==="ar",n=CONFIG.wallets[p];return n?(ar?"رقم الحساب: ":"Account: ")+n:(ar?"سنرسل لك رقم الحساب على واتساب":"We'll send you the account number on WhatsApp")}
+function codSub(m){const ar=L==="ar";return m==="pickup"?(ar?"ادفع نقداً عند استلام طلبك":"Pay cash when you collect"):(ar?"ادفع نقداً للمندوب":"Pay cash to the driver")}
+function payBox(){const ar=L==="ar";return `<label class="opt ${CK.pay==="cod"?"on":""}"><input type="radio" name="p" value="cod" ${CK.pay==="cod"?"checked":""}><span>💵 <b id="codl">${payName("cod",CK.method)}</b><small id="cods">${codSub(CK.method)}</small></span></label>`+PAYS.map(a=>`<label class="opt ${CK.pay===a[0]?"on":""}"><input type="radio" name="p" value="${a[0]}" ${CK.pay===a[0]?"checked":""}><span>${a[1]} <b>${ar?a[3]:a[2]}</b><small>${payNote(a[0])}</small></span></label>`).join("")}
 function checkout(){
   if(!count()){location.hash="#/cart";return}
   const prof=WS()?{name:ACCT.shop,phone:ACCT.phone,addr:(JSON.parse(store.getItem("ah_prof")||"{}").addr||"")}:JSON.parse(store.getItem("ah_prof")||"{}");
@@ -447,10 +453,9 @@ function checkout(){
     <label>${t("addr")}<textarea id="ca" rows="2">${esc(prof.addr||"")}</textarea></label></div>
     <label>${t("notes")}<textarea id="cm" rows="2"></textarea></label></div>
    <div class="box f"><h4>${t("payment")}</h4>
-    <label class="opt ${CK.pay==="cod"?"on":""}"><input type="radio" name="p" value="cod" ${CK.pay==="cod"?"checked":""}><span>💵 <b>${t("cod")}</b><small>${t("codS")}</small></span></label>
-    <label class="opt ${CK.pay==="transfer"?"on":""}"><input type="radio" name="p" value="transfer" ${CK.pay==="transfer"?"checked":""}><span>🏦 <b>${t("tr")}</b><small>${t("trS")}</small></span></label></div>
+    ${payBox()}</div>
   </div><div><div class="box" id="sum"></div></div></div>`;
-  document.querySelectorAll('input[name=m],input[name=p],#cz').forEach(e=>e.onchange=()=>{CK.method=document.querySelector('input[name=m]:checked').value;CK.pay=document.querySelector('input[name=p]:checked').value;if($("#cz"))CK.zone=$("#cz").value;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));sum()});
+  document.querySelectorAll('input[name=m],input[name=p],#cz').forEach(e=>e.onchange=()=>{CK.method=document.querySelector('input[name=m]:checked').value;CK.pay=document.querySelector('input[name=p]:checked').value;if($("#cz"))CK.zone=$("#cz").value;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));if($("#codl")){$("#codl").textContent=payName("cod",CK.method);$("#cods").textContent=codSub(CK.method)}sum()});
   if(CONFIG.geo){$('#pinbtn').onclick=()=>openMap();$('#gpsbtn').onclick=()=>useGps();showLoc()}
   sum();
 }
@@ -502,13 +507,13 @@ async function place(){
 }
 function waText(o){
   const ar=L==="ar",lines=[(ar?"طلب جديد من متجر الهدى أدفانس":"New order from Alhuda store")+" #"+o.no,"",...o.items.map(i=>`• ${i.name} (${uname(i.unit)}) × ${i.qty} = ${fmt(i.price*i.qty)}`),"",`${t("sub")}: ${fmt(o.subtotal)} ${cur()}`,`${t("fee")}: ${fmt(o.fee)} ${cur()}`,`${t("total")}: ${fmt(o.total)} ${cur()}`,"",`${t("name")}: ${o.name}`,`${t("phone")}: ${o.phone}`,`${t("method")}: ${o.method==="delivery"?t("delivery"):t("pickup")}`];
-  if(o.address)lines.push(`${t("addr")}: ${o.address}`);if(o.notes)lines.push(`${t("notes")}: ${o.notes}`);lines.push(`${t("payment")}: ${o.payment==="cod"?t("cod"):t("tr")}`);return lines.join("\n");
+  if(o.address)lines.push(`${t("addr")}: ${o.address}`);if(o.notes)lines.push(`${t("notes")}: ${o.notes}`);lines.push(`${t("payment")}: ${payName(o.payment,o.method)}`);return lines.join("\n");
 }
 const waLink=o=>"https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(waText(o));
 function stepper(o){const S=o.method==="pickup"?t("stP"):t("st"),idx={new:0,confirmed:0,preparing:1,out:2,ready:2,delivered:3,done:3}[o.status]??0;return `<div class="status">${S.map((s,i)=>`<div class="${i<=idx?"d":""}"><i>${i<=idx?"✓":i+1}</i>${s}</div>`).join("")}</div>`}
 function done(no){
   const o=myOrders.find(x=>x.no===no);if(!o){location.hash="#/";return}
-  $("#app").innerHTML=`<div class="box" style="max-width:560px;margin:22px auto;text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:6px 0">${t("done")}</h2><p style="color:var(--mut)">${t("doneS")}</p><p>${t("orderNo")}: <b style="font-size:20px">${esc(o.no)}</b></p>${stepper(o)}<div class="line t"><span>${t("total")}</span><span>${fmt(o.total)} ${cur()}</span></div>
+  $("#app").innerHTML=`<div class="box" style="max-width:560px;margin:22px auto;text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:6px 0">${t("done")}</h2><p style="color:var(--mut)">${t("doneS")}</p><p>${t("orderNo")}: <b style="font-size:20px">${esc(o.no)}</b></p>${stepper(o)}${o.payment!=="cod"?`<div class="box" style="text-align:start;margin:12px 0;background:#fffbeb;border:1px solid #fde68a">💳 <b>${payName(o.payment,o.method)}</b><br>${payNote(o.payment)}<br><small>${L==="ar"?"أرسل المبلغ ثم صوّر الإيصال وأرسله لنا على واتساب لنؤكد طلبك.":"Send the amount, then WhatsApp us the receipt so we can confirm your order."}</small></div>`:""}<div class="line t"><span>${t("total")}</span><span>${fmt(o.total)} ${cur()}</span></div>
   ${CONFIG.whatsapp?`<a class="btn gr" style="margin-top:12px" target="_blank" rel="noopener" href="${waLink(o)}">💬 ${t("wa")}</a>`:""}<a class="btn" style="margin-top:10px" href="#/">${t("shopnow")}</a></div>`;
 }
 async function ordersPage(){
