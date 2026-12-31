@@ -291,7 +291,7 @@ const PM=new Map();
 /* ============ data ============ */
 async function load(){
   $("#app").innerHTML='<div class="grid" style="margin-top:20px">'+'<div class="sk"></div>'.repeat(8)+'</div>';
-  const r=await fetch("catalog.json");D=await r.json();D.products=D.products.filter(p=>!p.h);{const cc={};D.products.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);D.cats.forEach(c=>c.count=cc[c.id]||0)}
+  const r=await fetch("catalog.json",{cache:"no-cache"});D=await r.json();D.products=D.products.filter(p=>!p.h);{const cc={};D.products.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);D.cats.forEach(c=>c.count=cc[c.id]||0)}
   try{const sb=(p)=>fetch(CONFIG.supabaseUrl+"/rest/v1/"+p,{headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon}}).then(x=>x.ok?x.json():[]);
     const [ov,st]=await Promise.all([sb("store_overrides?select=*&limit=5000"),sb("store_settings?select=*")]);
     const S={};st.forEach(x=>S[x.key]=x.value);
