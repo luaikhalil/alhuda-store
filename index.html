@@ -200,6 +200,7 @@ footer .g{display:grid;gap:18px}
     <a href="#/" class="logo"><img src="img/brand/icon-64.png" srcset="img/brand/icon-180.png 2x" alt="" width="38" height="38"><span id="brand">الهدى أدفانس</span></a>
     <form class="search" id="sf" autocomplete="off"><input id="q" type="search" enterkeyhint="search"><button type="submit" id="sbtn">بحث</button></form>
     <button class="ib" id="lang" title="Language" aria-label="Language">EN</button>
+    <a class="ib hl" id="callh" href="tel:+967781500066" aria-label="Call to order">📞<em class="lb" id="lbt">اتصل للطلب</em></a>
     <a class="ib hl" href="#/account" aria-label="Account">🏪<em class="lb" id="lba">حساب الجملة</em></a>
     <a class="ib hl dskonly" href="#/orders" aria-label="Orders">📦<em class="lb" id="lbo">طلباتي</em></a>
     <a class="ib hl" href="#/cart" aria-label="Cart">🛒<em class="lb" id="lbc">السلة</em><span class="badge" id="cb" hidden>0</span></a>
@@ -396,11 +397,13 @@ function more(){
   const mb=$("#mb");if(mb)mb.onclick=more;
 }
 function zoneFee(id){const z=CONFIG.zones.find(z=>z.id===id);return z?z.fee:0}
+function waCartText(){const ar=L==="ar",it=cartItems();return (ar?"مرحباً، أريد أن أطلب:":"Hello, I'd like to order:")+"\n"+it.map(i=>`• ${i.p.n} (${uname(i.u)}) × ${i.q}`).join("\n")}
+function orderHelp(){const ar=L==="ar",n=CONFIG.whatsapp,wa="https://wa.me/"+n+(count()?"?text="+encodeURIComponent(waCartText()):"");return `<div class="box" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px"><b style="flex:1 1 180px">${ar?"تفضّل تطلب بالاتصال أو واتساب؟":"Prefer to order by phone or chat?"}</b><a class="btn dk" style="flex:1 1 130px;text-align:center" href="tel:+${n}">📞 ${ar?"اتصل للطلب":"Call to order"}</a><a class="btn gr" style="flex:1 1 130px;text-align:center" target="_blank" rel="noopener" href="${wa}">💬 ${ar?"اطلب عبر واتساب":"Order on WhatsApp"}</a></div>`}
 function cartPage(){
   const it=cartItems();
   if(!it.length){$("#app").innerHTML=`<div class="empty"><b>🛒</b><h3>${t("empty")}</h3><p>${t("emptyS")}</p><a class="btn" style="max-width:260px;margin:14px auto" href="#/">${t("shopnow")}</a></div>`;return}
   const st=subtotal();
-  $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("cart")} <small style="color:var(--mut);font-size:14px">(${count()})</small></h1>
+  $("#app").innerHTML=orderHelp()+`<h1 style="font-size:22px;margin:16px 0">${t("cart")} <small style="color:var(--mut);font-size:14px">(${count()})</small></h1>
   <div class="cols"><div class="box">${it.map(i=>`<div class="ci"><div class="t" style="background:${TINT[i.p.c]}">${CATS[i.p.c].icon}</div><div><div class="n">${esc(i.p.n)}</div><div class="u">${esc(uname(i.u))} · ${fmt(i.price)} ${cur()}</div><div class="pt">${fmt(i.price*i.q)} ${cur()}</div></div><div><div class="qty"><button data-act="dec" data-id="${i.p.id}" data-u="${esc(i.u)}">−</button><span>${i.q}</span><button data-act="inc" data-id="${i.p.id}" data-u="${esc(i.u)}">+</button></div><button class="rm" data-act="del" data-id="${i.p.id}" data-u="${esc(i.u)}">${t("rm")}</button></div></div>`).join("")}</div>
   <div><div class="box"><h4>${t("total")}</h4><div class="line"><span>${t("sub")}</span><b>${fmt(st)} ${cur()}</b></div><div class="line t"><span>${t("total")}</span><span>${fmt(st)} ${cur()}</span></div><p style="font-size:12px;color:var(--mut);margin:6px 0 12px">${t("fee")}: ${L==="ar"?"تُحسب حسب المنطقة في الخطوة التالية":"calculated by zone at checkout"}</p><a class="btn dk" href="#/checkout">${t("checkout")}</a></div></div></div>`;
 }
@@ -433,7 +436,7 @@ let CK={method:"delivery",zone:"near",pay:"cod"};
 function checkout(){
   if(!count()){location.hash="#/cart";return}
   const prof=WS()?{name:ACCT.shop,phone:ACCT.phone,addr:(JSON.parse(store.getItem("ah_prof")||"{}").addr||"")}:JSON.parse(store.getItem("ah_prof")||"{}");
-  $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("checkout")}</h1><div class="cols"><div class="f">
+  $("#app").innerHTML=orderHelp()+`<h1 style="font-size:22px;margin:16px 0">${t("checkout")}</h1><div class="cols"><div class="f">
    <div class="box f"><h4>${t("method")}</h4>
     <label class="opt ${CK.method==="delivery"?"on":""}"><input type="radio" name="m" value="delivery" ${CK.method==="delivery"?"checked":""}><span>🛵 <b>${t("delivery")}</b></span></label>
     <label class="opt ${CK.method==="pickup"?"on":""}"><input type="radio" name="m" value="pickup" ${CK.method==="pickup"?"checked":""}><span>🏬 <b>${t("pickup")}</b><small>${t("pickupS")}</small></span></label></div>
@@ -515,7 +518,7 @@ async function ordersPage(){
 /* ============ shell ============ */
 function shell(){
   document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
-  $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";$("#lbo").textContent=L==="ar"?"طلباتي":"Orders";$("#lbc").textContent=L==="ar"?"السلة":"Cart";$("#lba").textContent=ACCT&&ACCT.shop?ACCT.shop.slice(0,12):w("acct");
+  $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";$("#lbt").textContent=L==="ar"?"اتصل للطلب":"Call";$("#lbo").textContent=L==="ar"?"طلباتي":"Orders";$("#lbc").textContent=L==="ar"?"السلة":"Cart";$("#lba").textContent=ACCT&&ACCT.shop?ACCT.shop.slice(0,12):w("acct");
   $("#subbar").innerHTML=((window.STORE&&(!STORE.open||(STORE.banner&&STORE.banner[L])))?`<span style="flex-basis:100%;font-weight:700;color:${STORE.open?"#92400e":"#b91c1c"}">${STORE.open?"📢 "+esc(STORE.banner[L]):"⛔ "+(L==="ar"?"المتجر مغلق حالياً — لا يمكن إرسال الطلبات":"Store is closed — orders are paused")}</span>`:"")+(WS()?`<span>${w("bar")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`:`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`);
   if(D)$("#nav").innerHTML=`<a href="#/">${t("home")}</a>`+D.cats.filter(c=>c.count&&c.id!=="other").map(c=>`<a href="#/cat/${c.id}">${c.icon} ${esc(c[L])}</a>`).join("");
   $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["account","#/account","🏪",w("acct")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
