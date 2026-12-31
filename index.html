@@ -270,6 +270,8 @@ let cart=JSON.parse(store.getItem("ah_cart")||"{}");     // key "id|unit" -> qty
 let myOrders=JSON.parse(store.getItem("ah_orders")||"[]");
 let ACCT=JSON.parse(store.getItem("ah_acct")||"null");
 const WS=()=>!!(ACCT&&ACCT.approved);
+let CUST=JSON.parse(store.getItem("ah_cust")||"null"),CDATA=null;
+const cl=(a,e)=>L==="ar"?a:e;
 let pick={};   // product id -> chosen unit
 const $=s=>document.querySelector(s), t=k=>T[L][k];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -344,6 +346,7 @@ function view(){
   if(route==="done")return done(decodeURIComponent(arg));
   if(route==="orders")return ordersPage();
   if(route==="account")return accountPage();
+  if(route==="me")return mePage();
   home();
 }
 const UIT=new Set(["dairy","drinks","snacks","tea","icecream","grocery"]);
@@ -441,7 +444,8 @@ function codSub(m){const ar=L==="ar";return m==="pickup"?(ar?"ادفع نقدا�
 function payBox(){const ar=L==="ar";return `<label class="opt ${CK.pay==="cod"?"on":""}"><input type="radio" name="p" value="cod" ${CK.pay==="cod"?"checked":""}><span>💵 <b id="codl">${payName("cod",CK.method)}</b><small id="cods">${codSub(CK.method)}</small></span></label>`+PAYS.map(a=>`<label class="opt ${CK.pay===a[0]?"on":""}"><input type="radio" name="p" value="${a[0]}" ${CK.pay===a[0]?"checked":""}><span>${a[1]} <b>${ar?a[3]:a[2]}</b><small>${payNote(a[0])}</small></span></label>`).join("")}
 function checkout(){
   if(!count()){location.hash="#/cart";return}
-  const prof=WS()?{name:ACCT.shop,phone:ACCT.phone,addr:(JSON.parse(store.getItem("ah_prof")||"{}").addr||"")}:JSON.parse(store.getItem("ah_prof")||"{}");
+  let prof=WS()?{name:ACCT.shop,phone:ACCT.phone,addr:(JSON.parse(store.getItem("ah_prof")||"{}").addr||"")}:JSON.parse(store.getItem("ah_prof")||"{}");
+  const SAD=(CUST&&CDATA&&CDATA.addresses)||[];if(CUST&&!WS()){prof={name:CUST.name,phone:CUST.phone,addr:(SAD[0]&&SAD[0].address)||prof.addr||""}}
   $("#app").innerHTML=orderHelp()+`<h1 style="font-size:22px;margin:16px 0">${t("checkout")}</h1><div class="cols"><div class="f">
    <div class="box f"><h4>${t("method")}</h4>
     <label class="opt ${CK.method==="delivery"?"on":""}"><input type="radio" name="m" value="delivery" ${CK.method==="delivery"?"checked":""}><span>🛵 <b>${t("delivery")}</b></span></label>
@@ -450,17 +454,50 @@ function checkout(){
     <label>${t("name")}<input id="cn" value="${esc(prof.name||"")}" autocomplete="name"></label>
     <label>${t("phone")}<input id="cp" type="tel" inputmode="tel" value="${esc(prof.phone||"")}" autocomplete="tel"></label>
     <div id="dz" class="f">${CONFIG.geo?`<div class="f" id="locbox"><button type="button" class="btn dk" id="pinbtn">📍 ${t("pinBtn")}</button><button type="button" class="btn" id="gpsbtn" style="background:#fff;border:1px solid var(--line,#ddd)">🎯 ${t("gpsBtn")}</button><div id="locst" style="font-size:14px"></div></div>`:`<label>${t("zone")}<select id="cz">${CONFIG.zones.map(z=>`<option value="${z.id}" ${z.id===CK.zone?"selected":""}>${z[L]} — ${fmt(z.fee)} ${cur()}</option>`).join("")}</select></label>`}
-    <label>${t("addr")}<textarea id="ca" rows="2">${esc(prof.addr||"")}</textarea></label></div>
+    ${SAD.length?`<label>${cl("عناويني المحفوظة","My saved addresses")}<select id="sa"><option value="">—</option>${SAD.map((a,i)=>`<option value="${i}">${esc((a.label?a.label+" · ":"")+a.address)}</option>`).join("")}</select></label>`:""}<label>${t("addr")}<textarea id="ca" rows="2">${esc(prof.addr||"")}</textarea></label>${CUST&&!WS()?`<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="sv" ${SAD.length?"":"checked"} style="width:auto"> ${cl("احفظ هذا العنوان في حسابي","Save this address to my account")}</label>`:""}</div>
     <label>${t("notes")}<textarea id="cm" rows="2"></textarea></label></div>
    <div class="box f"><h4>${t("payment")}</h4>
     ${payBox()}</div>
   </div><div><div class="box" id="sum"></div></div></div>`;
   document.querySelectorAll('input[name=m],input[name=p],#cz').forEach(e=>e.onchange=()=>{CK.method=document.querySelector('input[name=m]:checked').value;CK.pay=document.querySelector('input[name=p]:checked').value;if($("#cz"))CK.zone=$("#cz").value;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));if($("#codl")){$("#codl").textContent=payName("cod",CK.method);$("#cods").textContent=codSub(CK.method)}sum()});
   if(CONFIG.geo){$('#pinbtn').onclick=()=>openMap();$('#gpsbtn').onclick=()=>useGps();showLoc()}
+  if($('#sa'))$('#sa').onchange=()=>{const a=SAD[+$('#sa').value];if(!a)return;$('#ca').value=a.address;if(CONFIG.geo&&a.lat&&a.lng)setLoc(+a.lat,+a.lng)};
+  if(CUST&&!CDATA)custLoad().then(()=>{if((location.hash||'').startsWith('#/checkout')&&CDATA&&CDATA.addresses.length&&!$('#sa'))checkout()});
   sum();
 }
 
 async function rpc(fn,body){const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("rpc"+r.status);return r.json()}
+async function custLoad(){
+  if(!CUST||!CUST.token){CDATA=null;return}
+  try{const r=await rpc("store_cust_me",{p_token:CUST.token});
+    if(r.error){CUST=null;CDATA=null;store.removeItem("ah_cust");return}
+    CDATA=r;CUST.name=r.customer.name;CUST.phone=r.customer.phone;store.setItem("ah_cust",JSON.stringify(CUST))}catch(e){}
+}
+function custLogin(r){CUST={token:r.token,name:r.customer.name,phone:r.customer.phone};store.setItem("ah_cust",JSON.stringify(CUST))}
+const CERR={phone:["رقم الجوال غير صحيح","Invalid mobile number"],name:["اكتب اسمك","Enter your name"],password:["كلمة المرور 6 أحرف على الأقل","Password must be at least 6 characters"],exists:["هذا الرقم مسجّل مسبقاً، سجّل الدخول","This number is already registered, please log in"],auth:["الرقم أو كلمة المرور غير صحيحة","Wrong number or password"],fail:["تعذّر الاتصال، حاول مرة أخرى","Connection problem, try again"],wrong:["كلمة المرور غير صحيحة","Wrong password"]};
+const cerr=k=>cl(...(CERR[k]||CERR.fail));
+async function mePage(){
+  const bx=h=>`<div class="box f" style="max-width:520px;margin:18px auto">${h}</div>`;
+  if(CUST){
+    if(!CDATA)await custLoad();
+    if(!CUST){return mePage()}
+    const ad=(CDATA&&CDATA.addresses)||[];
+    $("#app").innerHTML=bx(`<h2 style="margin:0">👤 ${esc(CUST.name)}</h2><p style="margin:0;color:var(--mut)">${esc(CUST.phone)}</p><a class="btn" href="#/orders">📦 ${t("orders")}</a><button class="btn dk" id="clo">${cl("تسجيل الخروج","Log out")}</button>`)
+     +bx(`<h4 style="margin:0">📍 ${cl("عناويني","My addresses")}</h4>${ad.length?ad.map(a=>`<div class="line"><span>${a.label?"<b>"+esc(a.label)+"</b> · ":""}${esc(a.address)}${a.is_default?" ⭐":""}</span><button class="btn" data-del="${a.id}" style="padding:6px 10px;font-size:13px">✕</button></div>`).join(""):`<p style="color:var(--mut);margin:0">${cl("لا توجد عناوين محفوظة. يمكنك حفظ عنوانك عند إتمام الطلب.","No saved addresses. You can save one at checkout.")}</p>`}`)
+     +bx(`<details><summary style="cursor:pointer;color:var(--mut)">${cl("إعدادات الحساب","Account settings")}</summary><form id="cnm" class="f" style="margin-top:10px"><label>${cl("الاسم","Name")}<input id="cnn" value="${esc(CUST.name)}" required></label><button class="btn">${cl("حفظ الاسم","Save name")}</button></form><form id="cpw" class="f" style="margin-top:10px"><label>${cl("كلمة المرور الحالية","Current password")}<input id="po" type="password" required></label><label>${cl("كلمة المرور الجديدة","New password")}<input id="pn" type="password" minlength="6" required></label><div class="err" id="pe"></div><button class="btn">${cl("تغيير كلمة المرور","Change password")}</button></form><form id="cdl" class="f" style="margin-top:10px"><label>${cl("حذف حسابي نهائياً — اكتب كلمة المرور","Delete my account permanently — enter password")}<input id="dp" type="password" required></label><div class="err" id="de"></div><button class="btn" style="background:#fee2e2;color:#b91c1c">${cl("حذف الحساب","Delete account")}</button></form></details>`);
+    $("#clo").onclick=async()=>{try{await rpc("store_cust_logout",{p_token:CUST.token})}catch(e){}CUST=null;CDATA=null;store.removeItem("ah_cust");location.hash="#/";shell()};
+    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{try{await rpc("store_cust_address_delete",{p_token:CUST.token,p_id:b.dataset.del})}catch(e){}await custLoad();mePage()});
+    $("#cnm").onsubmit=async e=>{e.preventDefault();try{await rpc("store_cust_update_profile",{p_token:CUST.token,p_name:$("#cnn").value,p_lang:L})}catch(x){}await custLoad();mePage()};
+    $("#cpw").onsubmit=async e=>{e.preventDefault();try{const r=await rpc("store_cust_change_password",{p_token:CUST.token,p_old:$("#po").value,p_new:$("#pn").value});$("#pe").style.color=r==="ok"?"#15803d":"";$("#pe").textContent=r==="ok"?cl("تم تغيير كلمة المرور","Password changed"):cerr(r==="password"?"password":"wrong")}catch(x){$("#pe").textContent=cerr("fail")}};
+    $("#cdl").onsubmit=async e=>{e.preventDefault();if(!confirm(cl("سيتم حذف حسابك وعناوينك نهائياً. متابعة؟","Your account and addresses will be deleted permanently. Continue?")))return;try{const r=await rpc("store_cust_delete_account",{p_token:CUST.token,p_pass:$("#dp").value});if(r==="ok"){CUST=null;CDATA=null;store.removeItem("ah_cust");location.hash="#/";shell()}else $("#de").textContent=cerr("wrong")}catch(x){$("#de").textContent=cerr("fail")}};
+    return;
+  }
+  $("#app").innerHTML=bx(`<h2 style="margin:0">👤 ${cl("تسجيل الدخول","Log in")}</h2><p style="margin:0;color:var(--mut)">${cl("سجّل لتحفظ عناوينك وتتابع طلباتك وتعيد الطلب بسهولة.","Save your addresses, track your orders and reorder easily.")}</p><form id="cli" class="f"><label>${t("phone")}<input id="lp1" type="tel" inputmode="tel" autocomplete="tel" required></label><label>${cl("كلمة المرور","Password")}<input id="lw1" type="password" autocomplete="current-password" required></label><div class="err" id="le1"></div><button class="btn dk">${cl("دخول","Log in")}</button></form>`)
+   +bx(`<form id="crg" class="f"><h4 style="margin:0">${cl("حساب جديد","Create account")}</h4><label>${t("name")}<input id="rn1" autocomplete="name" required></label><label>${t("phone")}<input id="rp1" type="tel" inputmode="tel" autocomplete="tel" required></label><label>${cl("كلمة المرور (6 أحرف على الأقل)","Password (min 6 characters)")}<input id="rw1" type="password" minlength="6" autocomplete="new-password" required></label><div class="err" id="re1"></div><button class="btn">${cl("إنشاء حساب","Create account")}</button></form><a href="#/account" style="text-align:center;color:var(--mut);font-size:14px">🏪 ${cl("حساب جملة للمحلات","Wholesale account for shops")}</a>`);
+  const done=async r=>{if(r.ok){custLogin(r);CDATA=null;await custLoad();location.hash=count()?"#/checkout":"#/me";shell();view()}};
+  $("#cli").onsubmit=async e=>{e.preventDefault();try{const r=await rpc("store_cust_login",{p_phone:$("#lp1").value,p_pass:$("#lw1").value});if(r.ok)await done(r);else $("#le1").textContent=cerr("auth")}catch(x){$("#le1").textContent=cerr("fail")}};
+  $("#crg").onsubmit=async e=>{e.preventDefault();try{const r=await rpc("store_cust_register",{p_phone:$("#rp1").value,p_name:$("#rn1").value,p_pass:$("#rw1").value});if(r.ok)await done(r);else $("#re1").textContent=cerr(r.error)}catch(x){$("#re1").textContent=cerr("fail")}};
+}
 function accountPage(){
   const bx=h=>`<div class="box f" style="max-width:520px;margin:18px auto">${h}</div>`;
   if(ACCT){
@@ -489,6 +526,15 @@ async function stockCheck(){
     const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/store_overrides?select=product_id,out,hidden&product_id=in.("+ids+")",{headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon}});
     if(r.ok){const m=new Map((await r.json()).map(x=>[x.product_id,x]));bad=items.filter(i=>{const o=m.get(i.p.id);return o?(o.out===true||o.hidden===true):!!i.p.o})}}catch(e){}}
   return bad;
+}
+async function sendCust(o){
+  for(let a=0;a<3;a++){
+    try{const r=await rpc("store_cust_place_order",{p_token:CUST.token,p_order_no:o.no,p_name:o.name,p_phone:o.phone,p_method:o.method,p_zone:o.zone,p_address:o.address,p_notes:o.notes,p_payment:o.payment,p_subtotal:o.subtotal,p_fee:o.fee,p_total:o.total,p_items:o.items});
+      if(r==="ok")return true;
+      if(r==="auth"){CUST=null;CDATA=null;store.removeItem("ah_cust");return await sendRetail(o)}}catch(e){}
+    await new Promise(z=>setTimeout(z,1200*(a+1)));
+  }
+  return false;
 }
 async function sendRetail(o){
   for(let a=0;a<3;a++){
@@ -527,9 +573,10 @@ async function place(){
     try{const r=await rpc("store_wholesale_order",{p_phone:ACCT.phone,p_pass:ACCT.pass,p_order_no:no,p_method:o.method,p_zone:o.zone,p_address:o.address,p_notes:o.notes,p_payment:o.payment,p_subtotal:o.subtotal,p_fee:o.fee,p_total:o.total,p_items:o.items});
       if(r!=="ok"){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").textContent=r==="auth"||r==="pending"?w(r==="auth"?"authErr":"pending"):w("err");return}sent=true}catch(e){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").textContent=w("err");return}
   }else if(CONFIG.supabaseUrl){
-    sent=await sendRetail(o);
+    sent=CUST?await sendCust(o):await sendRetail(o);
     if(!sent){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").innerHTML=failBox(o);return}
   }
+  if(sent&&CUST&&!WS()&&CK.method==="delivery"&&$("#sv")&&$("#sv").checked){try{const ad=$("#ca").value.trim();if(!(CDATA&&CDATA.addresses||[]).some(x=>x.address===ad)){await rpc("store_cust_address_save",{p_token:CUST.token,p_id:null,p_label:null,p_address:ad,p_lat:CK.loc?CK.loc.lat:null,p_lng:CK.loc?CK.loc.lng:null,p_default:!(CDATA&&CDATA.addresses&&CDATA.addresses.length)});CDATA=null}}catch(e){}}
   o.sent=sent;myOrders.unshift(o);store.setItem("ah_orders",JSON.stringify(myOrders.slice(0,30)));
   CK.no=null;cart={};save();location.hash="#/done/"+encodeURIComponent(no);
 }
@@ -545,6 +592,7 @@ function done(no){
   ${CONFIG.whatsapp?`<a class="btn gr" style="margin-top:12px" target="_blank" rel="noopener" href="${waLink(o)}">💬 ${t("wa")}</a>`:""}<a class="btn" style="margin-top:10px" href="#/">${t("shopnow")}</a></div>`;
 }
 async function ordersPage(){
+  if(CUST){try{const r=await rpc("store_cust_orders",{p_token:CUST.token});if(r.ok){r.orders.forEach(s=>{const o=myOrders.find(x=>x.no===s.order_no);if(o){o.status=s.status;o.sent=true}else myOrders.push({no:s.order_no,created:s.created_at,method:s.method,payment:s.payment,subtotal:+s.subtotal,fee:+s.delivery_fee,total:+s.total,status:s.status,items:s.items,address:s.address||"",name:CUST.name,phone:CUST.phone,sent:true})});myOrders.sort((a,b)=>new Date(b.created)-new Date(a.created));store.setItem("ah_orders",JSON.stringify(myOrders.slice(0,30)))}}catch(e){}}
   if(CONFIG.supabaseUrl&&myOrders.length){try{const nos=myOrders.map(o=>o.no).join(",");const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/store_order_status",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json"},body:JSON.stringify({nos:myOrders.map(o=>o.no)})});if(r.ok){const m=await r.json();m.forEach(s=>{const o=myOrders.find(x=>x.no===s.order_no);if(o)o.status=s.status});store.setItem("ah_orders",JSON.stringify(myOrders))}}catch(e){}}
   $("#app").innerHTML=`<h1 style="font-size:22px;margin:16px 0">${t("orders")}</h1>`+(myOrders.length?myOrders.map(o=>`<div class="box" style="margin-bottom:10px"><div class="line"><b>${esc(o.no)}</b><span style="color:var(--mut)">${new Date(o.created).toLocaleDateString(L==="ar"?"ar":"en")}</span></div>${stepper(o)}<div class="line"><span>${o.items.length} ${t("items")}</span><b>${fmt(o.total)} ${cur()}</b></div>${CONFIG.whatsapp?`<a class="btn gr" style="margin-top:8px;padding:10px;font-size:14px" target="_blank" rel="noopener" href="${waLink(o)}">💬 ${t("wa")}</a>`:""}</div>`).join(""):`<div class="empty"><b>📦</b><h3>${t("noOrders")}</h3></div>`);
 }
@@ -554,7 +602,7 @@ function shell(){
   $("#brand").textContent=CONFIG.storeName[L];$("#q").placeholder=t("search");$("#sbtn").textContent=t("go");$("#lang").textContent=L==="ar"?"EN":"عربي";$("#lbt").textContent=L==="ar"?"اتصل للطلب":"Call";$("#lbo").textContent=L==="ar"?"طلباتي":"Orders";$("#lbc").textContent=L==="ar"?"السلة":"Cart";$("#lba").textContent=ACCT&&ACCT.shop?ACCT.shop.slice(0,12):w("acct");
   $("#subbar").innerHTML=((window.STORE&&(!STORE.open||(STORE.banner&&STORE.banner[L])))?`<span style="flex-basis:100%;font-weight:700;color:${STORE.open?"#92400e":"#b91c1c"}">${STORE.open?"📢 "+esc(STORE.banner[L]):"⛔ "+(L==="ar"?"المتجر مغلق حالياً — لا يمكن إرسال الطلبات":"Store is closed — orders are paused")}</span>`:"")+(WS()?`<span>${w("bar")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`:`<span>🛵 <b>${t("deliv")}</b> · ${t("free")}</span><span>💵 ${t("pay")} ${t("pays")}</span><span>🕗 ${t("hrs")}: ${CONFIG.hours[L]}</span>`);
   if(D)$("#nav").innerHTML=`<a href="#/">${t("home")}</a>`+D.cats.filter(c=>c.count&&c.id!=="other").map(c=>`<a href="#/cat/${c.id}">${c.icon} ${esc(c[L])}</a>`).join("");
-  $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["account","#/account","🏪",w("acct")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
+  $("#bn").innerHTML=[["home","#/","🏠",t("home")],["cats","#/cats","🗂️",t("cats")],["orders","#/orders","📦",t("orders")],["me","#/me","👤",cl("حسابي","Account")],["cart","#/cart","🛒",t("cart")]].map(b=>`<a href="${b[1]}" data-k="${b[0]}"><i>${b[2]}</i>${b[3]}${b[0]==="cart"?'<span class="badge" id="cb2" hidden>0</span>':""}</a>`).join("");
   $("#f1").textContent=t("about");$("#f2").textContent=t("aboutS");$("#f3").textContent=t("help");$("#f4").textContent=t("helpS");$("#f5").textContent=t("hrs");$("#f6").textContent=CONFIG.hours[L];$("#f7").innerHTML=L==="ar"?"صور بعض المنتجات من <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (رخصة CC BY-SA)":"Some product photos from <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Open Food Facts</a> (CC BY-SA)";
   renderBadge();
 }
@@ -567,7 +615,7 @@ document.addEventListener("click",e=>{
 $("#sf").onsubmit=e=>{e.preventDefault();const v=$("#q").value.trim();if(v)location.hash="#/search/"+encodeURIComponent(v)};
 $("#lang").onclick=()=>{L=L==="ar"?"en":"ar";store.setItem("ah_lang",L);shell();view()};
 window.addEventListener("hashchange",()=>D&&view());
-(async()=>{shell();try{await load()}catch(e){$("#app").innerHTML='<div class="empty"><b>⚠️</b><p>Could not load the catalog.</p></div>';return}shell();view();
+(async()=>{shell();try{await load()}catch(e){$("#app").innerHTML='<div class="empty"><b>⚠️</b><p>Could not load the catalog.</p></div>';return}if(CUST)custLoad();shell();view();
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 </script>
 <script src="chat.js" defer></script>
