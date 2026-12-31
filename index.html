@@ -291,7 +291,7 @@ const PM=new Map();
 /* ============ data ============ */
 async function load(){
   $("#app").innerHTML='<div class="grid" style="margin-top:20px">'+'<div class="sk"></div>'.repeat(8)+'</div>';
-  const r=await fetch("catalog.json");D=await r.json();
+  const r=await fetch("catalog.json");D=await r.json();D.products=D.products.filter(p=>!p.h);{const cc={};D.products.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);D.cats.forEach(c=>c.count=cc[c.id]||0)}
   try{const sb=(p)=>fetch(CONFIG.supabaseUrl+"/rest/v1/"+p,{headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon}}).then(x=>x.ok?x.json():[]);
     const [ov,st]=await Promise.all([sb("store_overrides?select=*&limit=5000"),sb("store_settings?select=*")]);
     const S={};st.forEach(x=>S[x.key]=x.value);
@@ -483,6 +483,25 @@ function sum(){
   $("#place").onclick=place;
 }
 function newNo(){const d=new Date();return "AH"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.floor(1000+Math.random()*9000)}
+async function stockCheck(){
+  const items=cartItems();let bad=items.filter(i=>i.p.o);
+  if(CONFIG.supabaseUrl&&items.length){try{const ids=[...new Set(items.map(i=>i.p.id))].join(",");
+    const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/store_overrides?select=product_id,out,hidden&product_id=in.("+ids+")",{headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon}});
+    if(r.ok){const m=new Map((await r.json()).map(x=>[x.product_id,x]));bad=items.filter(i=>{const o=m.get(i.p.id);return o?(o.out===true||o.hidden===true):!!i.p.o})}}catch(e){}}
+  return bad;
+}
+async function sendRetail(o){
+  for(let a=0;a<3;a++){
+    try{const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/store_orders",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({order_no:o.no,customer_name:o.name,phone:o.phone,method:o.method,zone:o.zone,address:o.address,notes:o.notes,payment:o.payment,subtotal:o.subtotal,delivery_fee:o.fee,total:o.total,items:o.items})});
+      if(r.ok||r.status===409)return true}catch(e){}
+    await new Promise(z=>setTimeout(z,1200*(a+1)));
+  }
+  return false;
+}
+function failBox(o){
+  const ar=L==="ar";
+  return `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px;margin-top:8px;text-align:start"><b>${ar?"تعذّر إرسال طلبك — لم يصلنا بعد":"We couldn't send your order — we have not received it yet"}</b><br><small>${ar?"تحقق من الإنترنت وأعد المحاولة، أو أرسل الطلب لنا عبر واتساب وسنؤكده فوراً.":"Check your internet and try again, or send the order to us on WhatsApp and we'll confirm right away."}</small>${CONFIG.whatsapp?`<a class="btn gr" style="margin-top:8px;padding:10px;font-size:14px" target="_blank" rel="noopener" href="${waLink(o)}">💬 ${t("wa")}</a>`:""}</div>`;
+}
 async function place(){
   if(window.STORE&&!STORE.open){alert(L==="ar"?"المتجر مغلق حالياً، يرجى المحاولة لاحقاً":"The store is closed right now, please try later");return}
   const name=$("#cn").value.trim(),phone=$("#cp").value.replace(/[\s-]/g,""),addr=$("#ca").value.trim(),err=$("#er");
@@ -490,7 +509,15 @@ async function place(){
   if(!/^\+?\d{7,15}$/.test(phone)){err.textContent=t("needPhone");return}
   if(CK.method==="delivery"&&addr.length<3){err.textContent=t("needAddr");return}
   if(CONFIG.geo&&CK.method==="delivery"&&!(CK.loc&&CK.loc.ok)){err.textContent=t("needPin");return}
-  const x=totals(),no=newNo();
+  $("#place").disabled=true;
+  const bad=await stockCheck();
+  if(bad.length){
+    const ar=L==="ar";$("#place").disabled=false;
+    err.innerHTML=`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;margin-top:8px;text-align:start"><b>${ar?"هذه المنتجات غير متوفرة حالياً:":"These items are out of stock right now:"}</b><br>${bad.map(i=>"• "+esc(i.p.n)).join("<br>")}<button class="btn dk" id="rmoos" style="margin-top:8px;padding:10px;font-size:14px">${ar?"احذفها وتابع":"Remove them and continue"}</button></div>`;
+    $("#rmoos").onclick=()=>{const ids=new Set(bad.map(i=>i.p.id));Object.keys(cart).forEach(k=>{if(ids.has(+k.split("|")[0]))delete cart[k]});save();if(!count()){location.hash="#/cart";return}view()};
+    return}
+  if(!CK.no)CK.no=newNo();
+  const x=totals(),no=CK.no;
   const o={no,created:new Date().toISOString(),name,phone,method:CK.method,zone:CK.method==="delivery"?(CONFIG.geo&&CK.loc?"km:"+CK.loc.d.toFixed(1):CK.zone):null,address:CK.method==="delivery"?(addr+(CONFIG.geo&&CK.loc?"\n📍 https://maps.google.com/?q="+CK.loc.lat.toFixed(6)+","+CK.loc.lng.toFixed(6):"")):"",notes:$("#cm").value.trim(),payment:CK.pay,subtotal:x.st,fee:x.fee,total:x.total,status:"new",
     items:cartItems().map(i=>({id:i.p.id,name:i.p.n0||i.p.n,unit:i.u,qty:i.q,price:i.price}))};
   store.setItem("ah_prof",JSON.stringify({name,phone,addr}));
@@ -500,10 +527,11 @@ async function place(){
     try{const r=await rpc("store_wholesale_order",{p_phone:ACCT.phone,p_pass:ACCT.pass,p_order_no:no,p_method:o.method,p_zone:o.zone,p_address:o.address,p_notes:o.notes,p_payment:o.payment,p_subtotal:o.subtotal,p_fee:o.fee,p_total:o.total,p_items:o.items});
       if(r!=="ok"){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").textContent=r==="auth"||r==="pending"?w(r==="auth"?"authErr":"pending"):w("err");return}sent=true}catch(e){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").textContent=w("err");return}
   }else if(CONFIG.supabaseUrl){
-    try{const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/store_orders",{method:"POST",headers:{apikey:CONFIG.supabaseAnon,Authorization:"Bearer "+CONFIG.supabaseAnon,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({order_no:no,customer_name:name,phone,method:o.method,zone:o.zone,address:o.address,notes:o.notes,payment:o.payment,subtotal:o.subtotal,delivery_fee:o.fee,total:o.total,items:o.items})});sent=r.ok}catch(e){}
+    sent=await sendRetail(o);
+    if(!sent){$("#place").disabled=false;$("#place").textContent=t("place");$("#er").innerHTML=failBox(o);return}
   }
   o.sent=sent;myOrders.unshift(o);store.setItem("ah_orders",JSON.stringify(myOrders.slice(0,30)));
-  cart={};save();location.hash="#/done/"+encodeURIComponent(no);
+  CK.no=null;cart={};save();location.hash="#/done/"+encodeURIComponent(no);
 }
 function waText(o){
   const ar=L==="ar",lines=[(ar?"طلب جديد من متجر الهدى أدفانس":"New order from Alhuda store")+" #"+o.no,"",...o.items.map(i=>`• ${i.name} (${uname(i.unit)}) × ${i.qty} = ${fmt(i.price*i.qty)}`),"",`${t("sub")}: ${fmt(o.subtotal)} ${cur()}`,`${t("fee")}: ${fmt(o.fee)} ${cur()}`,`${t("total")}: ${fmt(o.total)} ${cur()}`,"",`${t("name")}: ${o.name}`,`${t("phone")}: ${o.phone}`,`${t("method")}: ${o.method==="delivery"?t("delivery"):t("pickup")}`];
